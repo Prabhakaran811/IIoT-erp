@@ -63,9 +63,6 @@ interface Props {
 }
 
 const InvoiceSheet = forwardRef<HTMLDivElement, Props>(({ bill, customer }, ref) => {
-  const project = typeof bill.project === "object" && bill.project ? bill.project : null;
-  const report = typeof bill.serviceReport === "object" && bill.serviceReport ? bill.serviceReport : null;
-  const challan = typeof bill.deliveryChallan === "object" && bill.deliveryChallan ? bill.deliveryChallan : null;
   const customerName =
     customer?.customerLegalName ||
     (typeof bill.customer === "object" ? bill.customer.customerLegalName : "-");
