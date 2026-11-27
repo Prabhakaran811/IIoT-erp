@@ -1,0 +1,20 @@
+// Seller details printed on every invoice. Fill in the empty values.
+export const company = {
+  name: "VEYON Automation & IIoT",
+  address: "DOOR NO. 9, SITE NO.G, KEERANATHAM ROAD, KARATTUMEDU, COMIBATORE- 641035",
+  pincode: "",
+  phone: " 63829 34206",
+  email: "",
+  gstin: "",
+  pan: "",
+  cin: "",
+  state: "Tamil Nadu",
+  stateCode: "33",
+  jurisdiction: "COIMBATORE",
+  bank: {
+    name: "",
+    accountNo: "",
+    branch: "",
+    ifsc: "",
+  },
+};

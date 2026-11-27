@@ -1,0 +1,111 @@
+/* ---------- Page wrapper (screen only) ---------- */
+.inv-page {
+  min-height: 100vh;
+  background: #f5f7f2;
+  padding: 72px 12px 32px;
+  color: #202820;
+}
+.inv-toolbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: #123c2d;
+  color: #fff;
+}
+.inv-toolbar span { font-weight: 600; }
+.inv-toolbar-actions { display: flex; gap: 8px; }
+.inv-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: 600 14px/1 Arial, sans-serif;
+  cursor: pointer;
+  background: #f2c94c;
+  color: #123c2d;
+}
+.inv-btn.secondary { background: transparent; color: #fff; border: 1px solid #ffffff80; }
+.inv-btn:disabled { opacity: 0.6; cursor: wait; }
+.inv-state { text-align: center; padding: 120px 16px; font-size: 16px; }
+.inv-scroll { overflow-x: auto; }
+
+/* ---------- A4 sheet (same layout as the original tax invoice) ---------- */
+.inv-sheet {
+  width: 210mm;
+  height: 296.5mm; /* slightly under 297mm so the PDF has no blank 2nd page */
+  margin: 0 auto;
+  padding: 8mm;
+  background: #fff;
+  color: #1a1a1a;
+  font: 11.5px/1.4 Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.inv-sheet > * { border-left: 1px solid #444; border-right: 1px solid #444; }
+.inv-sheet > *:last-child { border-bottom: 1px solid #444; }
+
+.inv-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px 0;
+  font-weight: bold;
+  border-top: 1px solid #444;
+}
+.inv-company { text-align: center; padding: 2px 8px 8px; border-bottom: 1px solid #444; }
+.inv-company h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: 0.5px; }
+
+.inv-two { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #444; }
+.inv-two > div { padding: 6px 8px; }
+.inv-two > div + div { border-left: 1px solid #444; }
+.inv-two .lbl { display: block; margin-bottom: 2px; }
+.inv-two strong.n { display: block; font-size: 13px; }
+.gap { height: 6px; }
+.inv-two.foot { border-top: 1px solid #444; border-bottom: 0; margin-top: auto; }
+
+.inv-meta { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #444; }
+.inv-meta > div { padding: 4px 8px; min-height: 30px; border-bottom: 1px solid #ccc; }
+.inv-meta > div:nth-child(odd) { border-right: 1px solid #444; }
+.inv-meta > div:nth-last-child(-n + 2) { border-bottom: 0; }
+.inv-meta span { display: block; font-size: 10px; color: #555; }
+
+.inv-sheet table { width: 100%; border-collapse: collapse; }
+.inv-sheet th, .inv-sheet td { padding: 4px 6px; text-align: left; vertical-align: top; }
+.inv-sheet .c { text-align: center; }
+.inv-sheet .r { text-align: right; white-space: nowrap; }
+.inv-sheet .right { text-align: right; }
+
+.inv-items th { border-bottom: 1px solid #444; font-size: 11px; }
+.inv-items td { padding-top: 5px; padding-bottom: 5px; }
+.inv-items .inv-fill td { height: 40mm; }
+.inv-items tfoot td { border-top: 1px solid #444; font-weight: bold; }
+
+.inv-words {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-top: 1px solid #444;
+}
+.inv-words.col { flex-direction: column; gap: 4px; }
+
+.inv-tax { border-top: 1px solid #444; }
+.inv-tax th, .inv-tax td { border: 1px solid #444; }
+.inv-tax tfoot td { font-weight: bold; }
+
+.inv-sign { display: flex; flex-direction: column; justify-content: space-between; min-height: 30mm; }
+.inv-note { text-align: center; font-size: 10px; padding: 4px; border-top: 1px solid #444; }
+
+/* ---------- Print / Save as PDF ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  .inv-toolbar { display: none; }
+  .inv-page { padding: 0; background: #fff; }
+  .inv-sheet { box-shadow: none; margin: 0; }
+  .inv-items th, .inv-grand td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

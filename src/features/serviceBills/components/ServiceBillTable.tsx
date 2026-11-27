@@ -19,6 +19,9 @@ interface Props {
 
 const statusClass = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
 
+const handleView = (b: ServiceBill) =>
+  window.open(`/service-bills/${b._id}/invoice?download=1`, "_blank");
+
 export const customerOf = (b: ServiceBill, customers: Customer[]) =>
   customers.find((x) => x._id === refId(b.customer));
 
@@ -56,7 +59,6 @@ export default function ServiceBillTable({
   projects,
   challans,
   reports,
-  onView,
   onEdit,
   onDelete,
 }: Props) {
@@ -129,7 +131,7 @@ export default function ServiceBillTable({
 
                 <td>
                   <div className="cm-actions">
-                    <button className="cm-icon-btn" title="View / Print" onClick={() => onView(b)}>
+                    <button className="cm-icon-btn" title="View / Print" onClick={() => handleView(b)}>
                       <Eye size={16} />
                     </button>
                     <button
