@@ -1,4 +1,4 @@
-import { Eye, Pencil, Trash2, Lock, CalendarDays, Wrench, Truck } from "lucide-react";
+import { Eye, FileText, Pencil, Trash2, Lock, CalendarDays, Wrench, Truck } from "lucide-react";
 import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import { refId, type DeliveryChallan } from "../../deliveryChallans/deliveryChallanTypes";
@@ -15,6 +15,7 @@ interface Props {
   onView: (b: ServiceBill) => void;
   onEdit: (b: ServiceBill) => void;
   onDelete: (b: ServiceBill) => void;
+  onProforma: (b: ServiceBill) => void;
 }
 
 const statusClass = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
@@ -56,6 +57,7 @@ export const challanNumberOf = (b: ServiceBill, challans: DeliveryChallan[]) => 
 export default function ServiceBillTable({
   bills,
   customers,
+   onProforma,
   projects,
   challans,
   reports,
@@ -134,6 +136,9 @@ export default function ServiceBillTable({
                     <button className="cm-icon-btn" title="View / Print" onClick={() => handleView(b)}>
                       <Eye size={16} />
                     </button>
+                    <button className="cm-icon-btn" title="Proforma Invoice" onClick={() => onProforma(b)}>
+  <FileText size={16} />
+</button>
                     <button
                       className="cm-icon-btn"
                       disabled={!editable}

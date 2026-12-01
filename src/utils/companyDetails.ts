@@ -12,9 +12,11 @@ export const company = {
   stateCode: "33",
   jurisdiction: "COIMBATORE",
   bank: {
+    accountName: "VEYON AUTOMATION & IIOT",
     name: "",
     accountNo: "",
     branch: "",
     ifsc: "",
+    upi: "",
   },
 };

@@ -12,6 +12,7 @@ import CustomerPaymentManagement from "../features/customerPayments/pages/Custom
 import EmployeeManagement from "../features/employees/pages/EmployeeManagement";
 import LeaveManagement from "../features/employeeLeaves/pages/LeaveManagement";
 import ServiceBillInvoice from "../features/serviceBills/pages/ServiceBillInvoice";
+import ProformaInvoice from "../features/serviceBills/pages/ProformaInvoice";
 import PageHeader from "../components/common/PageHeader";
 import { NAV_SECTIONS } from "../utils/constants";
 
@@ -25,6 +26,7 @@ export default function AppRoutes() {
       {/* public */}
       <Route path="/login" element={<Login />} />
       <Route path="/service-bills/:id/invoice" element={<ServiceBillInvoice />} />
+      <Route path="/service-bills/:id/proforma" element={<ProformaInvoice />} />
 
       {/* protected: login required */}
       <Route element={<ProtectedRoute />}>

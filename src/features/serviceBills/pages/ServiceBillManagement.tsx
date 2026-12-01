@@ -121,6 +121,10 @@ export default function ServiceBillManagement() {
     return `${prefix}${String(next).padStart(3, "0")}`;
   }, [bills]);
 
+
+  const handleProforma = (b: ServiceBill) =>
+  window.open(`/service-bills/${b._id}/proforma?download=1`, "_blank");
+
   const openAdd = () => {
     setEditing(null);
     setDrawerOpen(true);
@@ -245,6 +249,7 @@ export default function ServiceBillManagement() {
             challans={challans}
             reports={reports}
             onView={setViewing}
+            onProforma={handleProforma}
             onEdit={openEdit}
             onDelete={setDeleting}
           />

@@ -1,0 +1,123 @@
+/* =====================================================
+   Proforma invoice styles (standalone - all classes use the pf- prefix)
+   ===================================================== */
+
+/* ---------- Page wrapper (screen only) ---------- */
+.pf-page {
+  min-height: 100vh;
+  background: #f5f7f2;
+  padding: 72px 12px 32px;
+  color: #202820;
+}
+.pf-toolbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: #123c2d;
+  color: #fff;
+}
+.pf-toolbar span { font-weight: 600; }
+.pf-toolbar-actions { display: flex; gap: 8px; }
+.pf-btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font: 600 14px/1 Arial, sans-serif;
+  cursor: pointer;
+  background: #f2c94c;
+  color: #123c2d;
+}
+.pf-btn.secondary { background: transparent; color: #fff; border: 1px solid #ffffff80; }
+.pf-btn:disabled { opacity: 0.6; cursor: wait; }
+.pf-state { text-align: center; padding: 120px 16px; font-size: 16px; }
+.pf-scroll { overflow-x: auto; }
+
+/* ---------- A4 sheet ---------- */
+.pf-sheet {
+  width: 210mm;
+  height: 296.5mm; /* just under 297mm so the PDF has no blank 2nd page */
+  margin: 0 auto;
+  padding: 8mm;
+  background: #fff;
+  color: #1a1a1a;
+  font: 11.5px/1.4 Arial, Helvetica, sans-serif;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pf-sheet > * { border-left: 1px solid #444; border-right: 1px solid #444; }
+.pf-sheet > *:last-child { border-bottom: 1px solid #444; }
+
+.pf-sheet table { width: 100%; border-collapse: collapse; }
+.pf-sheet th, .pf-sheet td { padding: 4px 6px; text-align: left; vertical-align: top; }
+.pf-sheet .c { text-align: center; }
+.pf-sheet .r { text-align: right; white-space: nowrap; }
+.pf-sheet .right { text-align: right; }
+.pf-sheet .gap { height: 6px; }
+
+/* ---------- Header (centred) ---------- */
+.pf-head {
+  text-align: center;
+  padding: 8px;
+  border-top: 1px solid #444;
+  border-bottom: 1px solid #444;
+}
+.pf-head h1 { margin: 0 0 4px; font-size: 20px; }
+.pf-head h2 { margin: 8px 0 0; font-size: 18px; letter-spacing: 1px; }
+.pf-notice {
+  text-align: center;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-style: italic;
+  border-bottom: 1px solid #444;
+}
+
+/* ---------- Two-column boxes (Bill To / Ship To, footer) ---------- */
+.pf-two { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #444; }
+.pf-two > div { padding: 6px 8px; }
+.pf-two > div + div { border-left: 1px solid #444; }
+.pf-two .lbl { display: block; margin-bottom: 2px; }
+.pf-two strong.n { display: block; font-size: 13px; }
+
+/* meta grids sit edge to edge so their lines meet the outer border */
+.pf-meta-wrap > div { padding: 0; }
+.pf-meta { display: grid; grid-template-columns: 1fr 1fr; }
+.pf-meta > div { padding: 4px 8px; min-height: 30px; border-bottom: 1px solid #444; }
+.pf-meta > div:nth-child(odd) { border-right: 1px solid #444; }
+.pf-meta > div:nth-last-child(-n + 2) { border-bottom: 0; }
+.pf-meta span { display: block; font-size: 10px; color: #555; }
+
+/* ---------- Items table ---------- */
+.pf-items th { border-bottom: 1px solid #444; font-size: 11px; }
+.pf-items td { padding-top: 5px; padding-bottom: 5px; }
+.pf-fill td { height: 22mm; }
+
+/* ---------- Summary: words + bank | totals ---------- */
+.pf-sum { display: grid; grid-template-columns: 1fr 70mm; border-top: 1px solid #444; }
+.pf-sum-left { padding: 6px 8px; border-right: 1px solid #444; }
+.pf-totals td { padding: 4px 8px; border-bottom: 1px solid #ddd; }
+.pf-grand td { font-weight: 700; font-size: 12.5px; border-top: 1px solid #444; border-bottom: 0; }
+
+/* ---------- Terms, remarks, declaration ---------- */
+.pf-block { padding: 6px 8px; border-top: 1px solid #444; }
+.pf-block ol { margin: 3px 0 6px 16px; padding: 0; }
+.pf-decl { margin-top: 6px; font-size: 10px; color: #444; }
+
+/* ---------- Footer ---------- */
+.pf-foot {  border-top: 1px solid #444; border-bottom: 0; }
+.pf-sign { display: flex; flex-direction: column; justify-content: space-between; min-height: 22mm; }
+.pf-note { text-align: center; font-size: 10px; padding: 4px; border-top: 1px solid #444; }
+
+/* ---------- Print / Save as PDF ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  .pf-toolbar { display: none; }
+  .pf-page { padding: 0; background: #fff; }
+  .pf-sheet { box-shadow: none; margin: 0; }
+}
