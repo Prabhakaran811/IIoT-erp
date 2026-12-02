@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL ?? "https://veyon-erp-server.onrender.com/api/";
+  import.meta.env.VITE_API_URL ?? "https://api.theveyon.com";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
