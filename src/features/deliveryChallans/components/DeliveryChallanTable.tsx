@@ -1,4 +1,5 @@
 import { Eye, Pencil, Trash2, Truck, MapPin, CalendarDays } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import { refId, totalQty, type DeliveryChallan } from "../deliveryChallanTypes";
@@ -8,7 +9,6 @@ interface Props {
   challans: DeliveryChallan[];
   customers: Customer[];
   projects: Project[];
-  onView: (c: DeliveryChallan) => void;
   onEdit: (c: DeliveryChallan) => void;
   onDelete: (c: DeliveryChallan) => void;
 }
@@ -32,7 +32,6 @@ export default function DeliveryChallanTable({
   challans,
   customers,
   projects,
-  onView,
   onEdit,
   onDelete,
 }: Props) {
@@ -99,9 +98,12 @@ export default function DeliveryChallanTable({
 
                 <td>
                   <div className="cm-actions">
-                    <button className="cm-icon-btn" title="View / Print" onClick={() => onView(c)}>
+                    <Link className="cm-icon-btn" title="View / Print"
+                      aria-label={`View delivery challan ${c.challanNumber}`}
+                      to={`/delivery-challans/${encodeURIComponent(c._id)}/document`}
+                      target="_blank" rel="noopener">
                       <Eye size={16} />
-                    </button>
+                    </Link>
                     <button className="cm-icon-btn" title="Edit" onClick={() => onEdit(c)}>
                       <Pencil size={16} />
                     </button>

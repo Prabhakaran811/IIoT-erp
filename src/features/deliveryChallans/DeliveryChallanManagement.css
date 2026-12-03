@@ -72,40 +72,54 @@
   margin-bottom: 10px;
 }
 
-/* view drawer */
-.dc-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
-.dc-row { display: flex; flex-direction: column; padding: 6px 0; font-size: 14px; }
-.dc-row span { font-size: 12px; color: #6b7a6d; }
-.dc-head-actions { display: flex; gap: 4px; }
-.dc-head-actions .cm-icon-btn { color: #fff; }
-.dc-head-actions .cm-icon-btn:hover { background: var(--green); color: #fff; }
-.dc-items-table th, .dc-items-table td { padding: 10px 12px; font-size: 13px; }
-.dc-items-table tfoot td { background: #fafbf8; border-top: 2px solid var(--yellow); }
-.dc-note { margin: 0; font-size: 14px; color: #3d4a3f; white-space: pre-wrap; }
+/* Delivery challan document uses the service invoice's A4 and table styles. */
+.dc-paper {
+  box-sizing: border-box;
+  width: 210mm;
+  margin: 0 auto;
+  padding: 8mm;
+  background: #fff;
+  box-shadow: 0 2px 14px #0002;
+}
+.dc-document-toolbar a { text-decoration: none; white-space: nowrap; }
+.dc-document-error { margin: 0 auto 12px; max-width: 210mm; color: #932c22; }
+.inv-sheet.dc-challan-sheet {
+  width: 100%;
+  height: auto;
+  min-height: 280.5mm;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.dc-meta .inv-meta { padding: 6px 8px 0; border-bottom: 0; }
+.dc-meta .inv-meta .dc-meta-wide { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
+.dc-meta .inv-meta > div:nth-child(4) { border-bottom: 1px solid #ccc; }
+.dc-preserve-lines { white-space: pre-wrap; }
+.dc-sheet-items { table-layout: fixed; }
+.dc-col-number { width: 6%; }
+.dc-col-description { width: 30%; }
+.dc-col-tax, .dc-col-quantity { width: 11%; }
+.dc-sheet-fill { flex: 1 0 16px; }
+.dc-sheet-total { display: flex; justify-content: space-between; padding: 4px 8px; border-block: 1px solid #444; }
+.dc-sheet-footer { border-top: 1px solid #444; break-inside: avoid; }
+.dc-sheet-footer .inv-note { border-top: 0; }
 
 @media (max-width: 600px) {
-  .dc-info { grid-template-columns: 1fr; }
+  .dc-document-page.inv-page { padding-top: 12px; }
+  .dc-document-toolbar.inv-toolbar { position: static; flex-wrap: wrap; margin-bottom: 12px; }
+  .dc-document-toolbar .inv-toolbar-actions { flex-wrap: wrap; }
 }
 
-/* print: only the challan drawer */
+@page delivery-challan { size: A4; margin: 8mm; }
 @media print {
-  body * { visibility: hidden; }
-  .dc-print, .dc-print * { visibility: visible; }
-  .dc-print {
-    position: absolute !important;
-    left: 0;
-    top: 0;
-    width: 100% !important;
-    height: auto !important;
-    box-shadow: none !important;
-    animation: none !important;
-  }
-  .dc-print .cm-drawer-body { overflow: visible !important; }
-  .dc-print .cm-drawer-head { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000; }
-  .dc-print .cm-drawer-head h3 { color: #000 !important; }
-  .dc-no-print { display: none !important; }
+  .dc-document-page.inv-page { padding: 0; min-height: 0; }
+  .dc-document-scroll.inv-scroll { overflow: visible; }
+  .dc-document-error { display: none; }
+  .dc-paper { page: delivery-challan; width: auto; margin: 0; padding: 0; box-shadow: none; }
+  .dc-challan-sheet tr, .dc-party, .dc-meta, .dc-sheet-footer { break-inside: avoid; }
 }
-
 
 .dc-form-error {
   margin-right: auto;

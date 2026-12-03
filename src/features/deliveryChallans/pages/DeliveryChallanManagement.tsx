@@ -18,7 +18,6 @@ import DeliveryChallanTable, {
   projectOf,
 } from "../components/DeliveryChallanTable";
 import DeliveryChallanForm from "../components/DeliveryChallanForm";
-import DeliveryChallanView from "../components/DeliveryChallanView";
 import { getErrorMessage } from "../../../utils/helpers";
 import "../../customers/CustomerManagement.css"; // shared drawer/table/card styles
 import "../DeliveryChallanManagement.css";
@@ -36,7 +35,6 @@ export default function DeliveryChallanManagement() {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editing, setEditing] = useState<DeliveryChallan | null>(null);
-  const [viewing, setViewing] = useState<DeliveryChallan | null>(null);
   const [deleting, setDeleting] = useState<DeliveryChallan | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -114,7 +112,6 @@ export default function DeliveryChallanManagement() {
     setDrawerOpen(true);
   };
   const openEdit = (c: DeliveryChallan) => {
-    setViewing(null);
     setEditing(c);
     setDrawerOpen(true);
   };
@@ -227,7 +224,6 @@ export default function DeliveryChallanManagement() {
             challans={filtered}
             customers={customers}
             projects={projects}
-            onView={setViewing}
             onEdit={openEdit}
             onDelete={setDeleting}
           />
@@ -244,15 +240,6 @@ export default function DeliveryChallanManagement() {
           saving={saving}
           onSubmit={handleSave}
           onClose={closeDrawer}
-        />
-      )}
-
-      {viewing && (
-        <DeliveryChallanView
-          challan={viewing}
-          customers={customers}
-          projects={projects}
-          onClose={() => setViewing(null)}
         />
       )}
 

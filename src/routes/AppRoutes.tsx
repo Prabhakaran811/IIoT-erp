@@ -6,6 +6,7 @@ import Dashboard from "../features/dashboard/Dashboard";
 import CustomerManagement from "../features/customers/pages/CustomerManagement";
 import ProjectManagement from "../features/projects/pages/ProjectManagement";
 import DeliveryChallanManagement from "../features/deliveryChallans/pages/DeliveryChallanManagement";
+import DeliveryChallanDocument from "../features/deliveryChallans/pages/DeliveryChallanDocument";
 import ServiceReportManagement from "../features/serviceReports/pages/ServiceReportManagement";
 import ServiceBillManagement from "../features/serviceBills/pages/ServiceBillManagement";
 import CustomerPaymentManagement from "../features/customerPayments/pages/CustomerPayments";
@@ -30,6 +31,7 @@ export default function AppRoutes() {
 
       {/* protected: login required */}
       <Route element={<ProtectedRoute />}>
+        <Route path="/delivery-challans/:id/document" element={<DeliveryChallanDocument />} />
         {/* layout: sidebar + navbar */}
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
