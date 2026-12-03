@@ -1,12 +1,14 @@
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { CalendarDays, Pencil, Trash2, Plus, X } from "lucide-react";
 import type { Employee } from "../../employees/employeeTypes";
-import { employeeInfo, typeClass, type EmployeeLeave } from "../employeeLeaveTypes";
+import { employeeInfo, isWeeklyOff, typeClass, type EmployeeLeave } from "../employeeLeaveTypes";
 
 interface Props {
   dateKey: string;
+  holidayName?: string;
   leaves: EmployeeLeave[];
   employees: Employee[];
   onAdd: () => void;
+  onSetHoliday: () => void;
   onEdit: (l: EmployeeLeave) => void;
   onDelete: (l: EmployeeLeave) => void;
   onClose: () => void;
@@ -14,9 +16,11 @@ interface Props {
 
 export default function DayLeavesPanel({
   dateKey,
+  holidayName,
   leaves,
   employees,
   onAdd,
+  onSetHoliday,
   onEdit,
   onDelete,
   onClose,
@@ -36,6 +40,7 @@ export default function DayLeavesPanel({
         <div className="lv-day-head">
           <div>
             <h3>{label}</h3>
+            {holidayName && <strong className="lv-holiday-name">Company holiday · {holidayName}</strong>}
             <p>
               {leaves.length === 0
                 ? "Nobody is on leave"
@@ -73,9 +78,17 @@ export default function DayLeavesPanel({
           })}
         </div>
 
-        <button className="cm-btn primary lv-day-add" onClick={onAdd}>
-          <Plus size={16} /> Add leave on this day
-        </button>
+        {!holidayName && (
+          <button className="cm-btn primary lv-day-add" onClick={onAdd}>
+            <Plus size={16} /> Add leave on this day
+          </button>
+        )}
+        {!isWeeklyOff(dateKey) && (
+          <button className="cm-btn ghost lv-day-add" onClick={onSetHoliday}>
+            <CalendarDays size={16} />
+            {holidayName ? "Manage company holiday" : "Set company holiday for this day"}
+          </button>
+        )}
       </div>
     </>
   );

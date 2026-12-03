@@ -33,6 +33,9 @@ export interface Employee {
   department: string;
   designation: string;
   employeeType: string;
+  workingHoursPerDay?: number | null;
+  shiftStartTime?: string | null;
+  shiftEndTime?: string | null;
   joiningDate: string;
   reportingManager?: string | ManagerRef | null;
   employmentStatus: string;

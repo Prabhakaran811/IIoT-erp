@@ -22,7 +22,12 @@ interface Props {
 }
 
 // reportingManager is "" while editing (none), null on submit
-type FormState = Omit<EmployeePayload, "reportingManager"> & { reportingManager: string };
+type FormState = Omit<EmployeePayload, "reportingManager" | "workingHoursPerDay" | "shiftStartTime" | "shiftEndTime"> & {
+  reportingManager: string;
+  workingHoursPerDay: string;
+  shiftStartTime: string;
+  shiftEndTime: string;
+};
 type TextKey = keyof FormState;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,6 +45,9 @@ const emptyForm = (code: string): FormState => ({
   department: "",
   designation: "",
   employeeType: "Permanent",
+  workingHoursPerDay: "",
+  shiftStartTime: "",
+  shiftEndTime: "",
   joiningDate: new Date().toISOString().slice(0, 10),
   reportingManager: "",
   employmentStatus: "Active",
@@ -58,6 +66,9 @@ const fromEmployee = (e: Employee): FormState => ({
   department: e.department ?? "",
   designation: e.designation ?? "",
   employeeType: e.employeeType || "Permanent",
+  workingHoursPerDay: e.workingHoursPerDay?.toString() ?? "",
+  shiftStartTime: e.shiftStartTime ?? "",
+  shiftEndTime: e.shiftEndTime ?? "",
   joiningDate: toDateInput(e.joiningDate),
   reportingManager: managerId(e),
   employmentStatus: e.employmentStatus || "Active",
@@ -91,6 +102,13 @@ export default function EmployeeForm({
     if (!form.employeeCode.trim()) e.employeeCode = "Employee code is required";
     if (!form.employeeName.trim()) e.employeeName = "Name is required";
     if (!form.joiningDate) e.joiningDate = "Joining date is required";
+    const hours = Number(form.workingHoursPerDay);
+    if (form.workingHoursPerDay && (!Number.isFinite(hours) || hours <= 0 || hours > 24))
+      e.workingHoursPerDay = "Enter working hours greater than 0 and at most 24";
+    if (form.shiftEndTime && !form.shiftStartTime) e.shiftStartTime = "Enter the shift start time";
+    if (form.shiftStartTime && !form.shiftEndTime) e.shiftEndTime = "Enter the shift end time";
+    if (form.shiftStartTime && form.shiftStartTime === form.shiftEndTime)
+      e.shiftEndTime = "Shift end must be different from shift start";
     if (form.dateOfBirth && form.dateOfBirth > new Date().toISOString().slice(0, 10))
       e.dateOfBirth = "Date of birth cannot be in the future";
     if (form.phoneNumber && !/^\d{10}$/.test(form.phoneNumber))
@@ -121,6 +139,9 @@ export default function EmployeeForm({
       ...form,
       employeeCode: form.employeeCode.trim(),
       employeeName: form.employeeName.trim(),
+      workingHoursPerDay: form.workingHoursPerDay ? Number(form.workingHoursPerDay) : null,
+      shiftStartTime: form.shiftStartTime || null,
+      shiftEndTime: form.shiftEndTime || null,
       reportingManager: form.reportingManager || null,
     });
   };
@@ -135,14 +156,19 @@ export default function EmployeeForm({
       disabled?: boolean;
       list?: string;
       digits?: boolean;
+      step?: string;
+      max?: number;
     } = {}
   ) => (
     <div className="cm-field">
-      <label>
+      <label htmlFor={`employee-${key}`}>
         {label} {opts.required && <span className="req">*</span>}
       </label>
       <input
+        id={`employee-${key}`}
         type={opts.type ?? "text"}
+        step={opts.step}
+        max={opts.max}
         value={form[key]}
         list={opts.list}
         disabled={opts.disabled}
@@ -217,6 +243,9 @@ export default function EmployeeForm({
               {input("Department", "department", { list: "em-departments", placeholder: "Engineering" })}
               {input("Designation", "designation", { list: "em-designations", placeholder: "MES Engineer" })}
               {select("Employee type", "employeeType", EMPLOYEE_TYPES)}
+              {input("Working hours per day", "workingHoursPerDay", { type: "number", step: "any", max: 24, placeholder: "e.g. 8.5" })}
+              {input("Shift start time (IST)", "shiftStartTime", { type: "time" })}
+              {input("Shift end time (IST)", "shiftEndTime", { type: "time" })}
               {input("Joining date", "joiningDate", { type: "date", required: true })}
 
               <div className="cm-field">

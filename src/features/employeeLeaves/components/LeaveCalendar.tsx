@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Employee } from "../../employees/employeeTypes";
+import type { WorkHoliday } from "../workCalendarApi";
 import {
   WEEKDAYS,
   buildMonthGrid,
@@ -15,6 +16,7 @@ import {
 interface Props {
   leaves: EmployeeLeave[];
   employees: Employee[];
+  holidays?: WorkHoliday[];
   year: number;
   month: number; // 0-11
   onDayClick: (key: string) => void;
@@ -22,7 +24,7 @@ interface Props {
 
 const MAX_CHIPS = 3;
 
-export default function LeaveCalendar({ leaves, employees, year, month, onDayClick }: Props) {
+export default function LeaveCalendar({ leaves, employees, holidays, year, month, onDayClick }: Props) {
   const cells = useMemo(() => buildMonthGrid(year, month), [year, month]);
   const today = localKey();
 
@@ -51,15 +53,19 @@ export default function LeaveCalendar({ leaves, employees, year, month, onDayCli
         {cells.map((c) => {
           const items = byDay[c.key] ?? [];
           const off = isWeeklyOff(c.key);
+          const holiday = holidays?.find(({ date }) => date === c.key);
           return (
             <div
               key={c.key}
-              className={`lv-cell ${c.inMonth ? "" : "out"} ${off ? "off" : ""} ${
+              className={`lv-cell ${c.inMonth ? "" : "out"} ${off ? "off" : ""} ${holiday ? "lv-cell-holiday" : ""} ${
                 c.key === today ? "today" : ""
               }`}
               onClick={() => onDayClick(c.key)}
             >
               <div className="lv-cell-day">{c.day}</div>
+              {holiday && (
+                <div className="lv-holiday-name" title={holiday.name}>{holiday.name}</div>
+              )}
 
               {items.slice(0, MAX_CHIPS).map((l) => {
                 const info = employeeInfo(l, employees);

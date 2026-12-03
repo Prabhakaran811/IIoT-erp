@@ -19,6 +19,18 @@
 
 /* toolbar */
 .lv-filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.lv-holiday-dialog {
+  width: min(420px, calc(100% - 32px));
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+  color: var(--charcoal);
+}
+.lv-holiday-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.lv-holiday-dialog h3 { margin: 0; }
+.lv-holiday-dialog .cm-field { margin-bottom: 12px; }
+.lv-holiday-dialog .lv-filters { justify-content: flex-end; margin-top: 16px; }
 .lv-search { min-width: 200px; }
 .lv-select {
   padding: 9px 12px;
@@ -90,6 +102,14 @@
 .lv-cell.out { background: #fafbf8; }
 .lv-cell.out .lv-cell-day { opacity: 0.4; }
 .lv-cell.off { background: #f1f4ee; }
+.lv-cell.lv-cell-holiday { background: #eef6ff; }
+.lv-holiday-name {
+  display: block;
+  color: #184480;
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .lv-cell-day { font-size: 13px; font-weight: 700; color: #4d5c50; width: 24px; height: 24px; display: grid; place-items: center; }
 .lv-cell.today .lv-cell-day { background: var(--yellow); color: var(--charcoal); border-radius: 50%; }
 .lv-chip-sm {

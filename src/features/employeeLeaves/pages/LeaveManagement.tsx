@@ -21,6 +21,9 @@ import {
 } from "../employeeLeaveTypes";
 import LeaveForm from "../components/LeaveForm";
 import LeaveCalendar from "../components/LeaveCalendar";
+import WorkCalendar from "../components/WorkCalendar";
+import HolidayDialog from "../components/HolidayDialog";
+import { getWorkHolidays, type WorkHoliday } from "../workCalendarApi";
 import DayLeavesPanel from "../components/DayLeavesPanel";
 import LeaveTable from "../components/LeaveTable";
 import LeaveReport from "../components/LeaveReport";
@@ -29,7 +32,7 @@ import { formatDate, getErrorMessage } from "../../../utils/helpers";
 import "../../customers/CustomerManagement.css"; // shared drawer/table/card styles
 import "../LeaveManagement.css";
 
-type View = "calendar" | "records" | "report";
+type View = "calendar" | "work-calendar" | "records" | "report";
 
 export default function LeaveManagement() {
   const userName = useAppSelector((s) => s.auth.user?.name) ?? "HR Admin";
@@ -50,9 +53,42 @@ export default function LeaveManagement() {
   const [editing, setEditing] = useState<EmployeeLeave | null>(null);
   const [formDefaults, setFormDefaults] = useState<{ fromDate?: string }>({});
   const [dayOpen, setDayOpen] = useState<string | null>(null);
+  const [holidayDate, setHolidayDate] = useState("");
+  const [holidaysByMonth, setHolidaysByMonth] = useState<Record<string, WorkHoliday[]>>({});
+  const [holidayError, setHolidayError] = useState<{ month: string; message: string }>();
+  const [holidayRevision, setHolidayRevision] = useState(0);
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<EmployeeLeave | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const holidayMonth = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}`;
+  const holidays = holidaysByMonth[holidayMonth];
+  const holidayLoadError = holidayError?.month === holidayMonth ? holidayError.message : "";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getWorkHolidays(holidayMonth, controller.signal).then((data) => {
+      if (controller.signal.aborted) return;
+      setHolidaysByMonth((current) => ({ ...current, [holidayMonth]: data }));
+      setHolidayError(undefined);
+    }).catch((err: unknown) => {
+      if (controller.signal.aborted) return;
+      setHolidayError({ month: holidayMonth, message: getErrorMessage(err) });
+    });
+    return () => controller.abort();
+  }, [holidayMonth, holidayRevision]);
+
+  function updateHoliday(date: string, name: string | null) {
+    const month = date.slice(0, 7);
+    setHolidaysByMonth((current) => ({
+      ...current,
+      [month]: [
+        ...(current[month] ?? []).filter((holiday) => holiday.date !== date),
+        ...(name ? [{ date, name }] : []),
+      ],
+    }));
+    setHolidayRevision((revision) => revision + 1);
+  }
 
   const notify = (type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -192,9 +228,14 @@ export default function LeaveManagement() {
           <h2>Leave management</h2>
           <p>Record leave, see who is away and review monthly reports</p>
         </div>
-        <button className="cm-btn primary" onClick={() => openAdd()}>
-          <Plus size={18} /> Record leave
-        </button>
+        <div className="lv-filters">
+          <button className="cm-btn ghost" onClick={() => setView("work-calendar")}>
+            <CalendarDays size={18} /> Set company holiday
+          </button>
+          <button className="cm-btn primary" onClick={() => openAdd()}>
+            <Plus size={18} /> Record employee leave
+          </button>
+        </div>
       </div>
 
       <div className="cm-stats">
@@ -231,6 +272,9 @@ export default function LeaveManagement() {
             <button className={view === "calendar" ? "on" : ""} onClick={() => setView("calendar")}>
               Calendar
             </button>
+            <button className={view === "work-calendar" ? "on" : ""} onClick={() => setView("work-calendar")}>
+              Work calendar
+            </button>
             <button className={view === "records" ? "on" : ""} onClick={() => setView("records")}>
               Records
             </button>
@@ -239,7 +283,7 @@ export default function LeaveManagement() {
             </button>
           </div>
 
-          {view !== "report" && (
+          {view !== "report" && view !== "work-calendar" && (
             <div className="lv-filters">
               <div className="cm-search lv-search">
                 <Search size={18} />
@@ -267,14 +311,28 @@ export default function LeaveManagement() {
           )}
         </div>
 
-        {loading ? (
+        {view === "work-calendar" ? (
+          <div className="lv-body">
+            {monthNav}
+            <WorkCalendar
+              key={`${cursor.year}-${cursor.month}`}
+              year={cursor.year}
+              month={cursor.month}
+              holidays={holidays}
+              error={holidayLoadError}
+              onHolidayChange={updateHoliday}
+            />
+          </div>
+        ) : loading ? (
           <div className="cm-state"><div className="cm-spinner" />Loading leave records...</div>
         ) : view === "calendar" ? (
           <div className="lv-body">
             {monthNav}
+            {holidayLoadError && <p role="alert">Company holidays could not be loaded. {holidayLoadError}</p>}
             <LeaveCalendar
               leaves={visible}
               employees={employees}
+              holidays={holidays}
               year={cursor.year}
               month={cursor.month}
               onDayClick={setDayOpen}
@@ -338,15 +396,35 @@ export default function LeaveManagement() {
       {dayOpen && (
         <DayLeavesPanel
           dateKey={dayOpen}
+          holidayName={holidaysByMonth[dayOpen.slice(0, 7)]?.find(({ date }) => date === dayOpen)?.name}
           leaves={dayLeaves}
           employees={employees}
           onAdd={() => openAdd(dayOpen)}
+          onSetHoliday={() => {
+            setHolidayDate(dayOpen);
+            setDayOpen(null);
+          }}
           onEdit={openEdit}
           onDelete={(l) => {
             setDayOpen(null);
             setDeleting(l);
           }}
           onClose={() => setDayOpen(null)}
+        />
+      )}
+
+      {holidayDate && (
+        <HolidayDialog
+          date={holidayDate}
+          existingName={holidaysByMonth[holidayDate.slice(0, 7)]?.find(({ date }) => date === holidayDate)?.name}
+          onClose={() => setHolidayDate("")}
+          onSave={(name) => {
+            updateHoliday(holidayDate, name);
+            const [year, month] = holidayDate.split("-").map(Number);
+            setCursor({ year, month: month - 1 });
+            setHolidayDate("");
+            notify("success", name ? "Company holiday saved" : "Working day restored");
+          }}
         />
       )}
 

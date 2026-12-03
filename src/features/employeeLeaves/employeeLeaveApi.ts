@@ -1,14 +1,15 @@
 import api from "../../services/api";
-import type { EmployeeLeave, EmployeeRef, LeavePayload } from "./employeeLeaveTypes";
+import { leaveTotalDays, type EmployeeLeave, type EmployeeRef, type LeavePayload } from "./employeeLeaveTypes";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const pickOne = (res: any): EmployeeLeave => res.data?.data ?? res.data?.leave ?? res.data;
 
-const pickList = (res: any): EmployeeLeave[] => {
-  const d = res.data;
-  if (Array.isArray(d)) return d;
-  return d?.data ?? d?.leaves ?? [];
-};
+const onlyLeave = (records: unknown): EmployeeLeave[] =>
+  Array.isArray(records)
+    ? records.filter((record) =>
+      record && (record.recordType === undefined || record.recordType === "Leave")
+      && typeof record.leaveType === "string" && record.leaveType.trim() !== "")
+    : [];
 
 export interface EmployeeHistory {
   employee?: EmployeeRef;
@@ -18,7 +19,10 @@ export interface EmployeeHistory {
 }
 
 export const employeeLeaveApi = {
-  getAll: async (): Promise<EmployeeLeave[]> => pickList(await api.get("/employee-leaves")),
+  getAll: async (): Promise<EmployeeLeave[]> => {
+    const { data } = await api.get("/employee-leaves");
+    return onlyLeave(Array.isArray(data) ? data : data?.data ?? data?.leaves);
+  },
 
   getById: async (id: string): Promise<EmployeeLeave> =>
     pickOne(await api.get(`/employee-leaves/${id}`)),
@@ -26,11 +30,11 @@ export const employeeLeaveApi = {
   // one employee's leave history
   getByEmployee: async (employeeId: string): Promise<EmployeeHistory> => {
     const d = (await api.get(`/employee-leaves/employee/${employeeId}`)).data;
-    const records: EmployeeLeave[] = Array.isArray(d) ? d : d?.data ?? [];
+    const records = onlyLeave(Array.isArray(d) ? d : d?.data);
     return {
       employee: d?.employee,
-      totalRecords: d?.totalRecords ?? records.length,
-      totalLeaveDays: d?.totalLeaveDays ?? 0,
+      totalRecords: records.length,
+      totalLeaveDays: records.reduce((total, leave) => total + leaveTotalDays(leave), 0),
       records,
     };
   },

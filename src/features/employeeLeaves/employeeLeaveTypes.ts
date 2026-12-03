@@ -122,7 +122,7 @@ export const leavesOnDay = (leaves: EmployeeLeave[], key: string) =>
     ? []
     : leaves.filter((l) => dayKey(l.fromDate) <= key && key <= dayKey(l.toDate));
 
-export const typeClass = (t: string) => "lv-" + t.toLowerCase().replace(/[^a-z]+/g, "-");
+export const typeClass = (t?: string) => "lv-" + (t || "Unknown").toLowerCase().replace(/[^a-z]+/g, "-");
 
 /* ---------- employee lookup (populated object or plain id) ---------- */
 export const employeeInfo = (l: EmployeeLeave, employees: Employee[]) => {

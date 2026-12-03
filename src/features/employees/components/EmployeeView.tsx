@@ -25,6 +25,7 @@ export default function EmployeeView({ employee: e, employees, onEdit, onClose }
     (x) => x._id !== e._id && managerOf(x, employees)?._id === e._id
   );
   const age = ageFrom(e.dateOfBirth);
+  const overnight = Boolean(e.shiftStartTime && e.shiftEndTime && e.shiftEndTime < e.shiftStartTime);
 
   return (
     <>
@@ -51,6 +52,9 @@ export default function EmployeeView({ employee: e, employees, onEdit, onClose }
           <div className="em-info">
             <Row label="Employee code" value={e.employeeCode} />
             <Row label="Employee type" value={e.employeeType} />
+            <Row label="Working hours per day" value={e.workingHoursPerDay == null ? undefined : `${e.workingHoursPerDay} h`} />
+            <Row label="Shift start time (IST)" value={e.shiftStartTime ?? undefined} />
+            <Row label="Shift end time (IST)" value={e.shiftEndTime ? `${e.shiftEndTime}${overnight ? " (next day)" : ""}` : undefined} />
             <Row label="Joining date" value={formatDate(e.joiningDate)} />
             <Row label="Tenure" value={tenureFrom(e.joiningDate)} />
             <Row
