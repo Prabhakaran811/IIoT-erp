@@ -3,18 +3,18 @@ import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import type { DeliveryChallan } from "../../deliveryChallans/deliveryChallanTypes";
 import type { ServiceReport } from "../../serviceReports/serviceReportTypes";
-import { billTotals, type ServiceBill } from "../serviceBillTypes";
+import { billTotals, type Invoice } from "../invoiceTypes";
 import {
   challanNumberOf,
   customerNameOf,
   customerOf,
   projectNameOf,
   reportNumberOf,
-} from "./ServiceBillTable";
+} from "./InvoiceTable";
 import { formatDate, formatMoney } from "../../../utils/helpers";
 
 interface Props {
-  bill: ServiceBill;
+  bill: Invoice;
   customers: Customer[];
   projects: Project[];
   challans: DeliveryChallan[];
@@ -29,7 +29,7 @@ const Row = ({ label, value }: { label: string; value?: string }) => (
   </div>
 );
 
-export default function ServiceBillView({ bill: b, customers, projects, challans, reports, onClose }: Props) {
+export default function InvoiceView({ bill: b, customers, projects, challans, reports, onClose }: Props) {
   const totals = billTotals(b);
   const customer = customerOf(b, customers);
   const half = (b.gstRate || 0) / 2;
@@ -40,7 +40,7 @@ export default function ServiceBillView({ bill: b, customers, projects, challans
       <aside className="cm-drawer sb-drawer sb-print">
         <div className="cm-drawer-head">
           <div>
-            <h3>Service bill</h3>
+            <h3>Invoice</h3>
             <p>{b.invoiceNumber}</p>
           </div>
           <div className="sb-head-actions sb-no-print">

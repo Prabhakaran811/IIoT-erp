@@ -13,20 +13,20 @@ import {
   BILL_STATUSES,
   BILL_UNITS,
   computeTotals,
-  type ServiceBill,
-  type ServiceBillPayload,
-} from "../serviceBillTypes";
+  type Invoice,
+  type InvoicePayload,
+} from "../invoiceTypes";
 import { formatMoney, toDateInput } from "../../../utils/helpers";
 
 interface Props {
-  bill: ServiceBill | null;
+  bill: Invoice | null;
   customers: Customer[];
   projects: Project[];
   challans: DeliveryChallan[];
   reports: ServiceReport[];
   nextNumber: string;
   saving: boolean;
-  onSubmit: (payload: ServiceBillPayload) => void;
+  onSubmit: (payload: InvoicePayload) => void;
   onClose: () => void;
 }
 
@@ -94,7 +94,7 @@ const emptyForm = (number: string): FormState => ({
   gstRate: "18",
 });
 
-const fromBill = (b: ServiceBill): FormState => ({
+const fromBill = (b: Invoice): FormState => ({
   invoiceNumber: b.invoiceNumber,
   invoiceDate: toDateInput(b.invoiceDate),
   paymentDueDate: toDateInput(b.paymentDueDate),
@@ -124,7 +124,7 @@ const fromBill = (b: ServiceBill): FormState => ({
 const blankItem = (i: ItemForm) =>
   !i.serviceDescription.trim() && !i.sacCode.trim() && !Number(i.rate);
 
-export default function ServiceBillForm({
+export default function InvoiceForm({
   bill,
   customers,
   projects,
@@ -222,7 +222,7 @@ export default function ServiceBillForm({
 
     setErrors(e);
     if (Object.keys(e).length > 0) {
-      console.log("Service bill validation errors:", e);
+      console.log("Invoice validation errors:", e);
       setTimeout(() => {
         bodyRef.current
           ?.querySelector(".error, .cm-err")
@@ -303,7 +303,7 @@ export default function ServiceBillForm({
       <aside className="cm-drawer sb-drawer">
         <div className="cm-drawer-head">
           <div>
-            <h3>{bill ? "Edit service bill" : "New service bill"}</h3>
+            <h3>{bill ? "Edit invoice" : "New invoice"}</h3>
             <p>{bill ? bill.invoiceNumber : "Fill in the invoice details"}</p>
           </div>
           <button className="cm-icon-btn" onClick={onClose} aria-label="Close">

@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import { company } from "../../../utils/companyDetails";
 import { amountInWords } from "../../../utils/amountInWords";
-import "../ServiceBillInvoice.css";
+import "../InvoiceDocument.css";
 
 export interface InvoiceItem {
   _id?: string;

@@ -3,7 +3,7 @@ import {
   Plus, Search, Receipt, FileText, CheckCircle, IndianRupee,
   AlertTriangle, CheckCircle2, XCircle,
 } from "lucide-react";
-import { serviceBillApi } from "../serviceBillApi";
+import { invoiceApi } from "../invoiceApi";
 import { customerApi } from "../../customers/customerApi";
 import { projectApi } from "../../projects/projectApi";
 import { deliveryChallanApi } from "../../deliveryChallans/deliveryChallanApi";
@@ -16,25 +16,25 @@ import {
   BILL_STATUSES,
   billTotals,
   isEditable,
-  type ServiceBill,
-  type ServiceBillPayload,
-} from "../serviceBillTypes";
-import ServiceBillTable, {
+  type Invoice,
+  type InvoicePayload,
+} from "../invoiceTypes";
+import InvoiceTable, {
   challanNumberOf,
   customerNameOf,
   projectNameOf,
   reportNumberOf,
-} from "../components/ServiceBillTable";
-import ServiceBillForm from "../components/ServiceBillForm";
-import ServiceBillView from "../components/ServiceBillView";
+} from "../components/InvoiceTable";
+import InvoiceForm from "../components/InvoiceForm";
+import InvoiceView from "../components/InvoiceView";
 import { formatMoney, getErrorMessage } from "../../../utils/helpers";
 import "../../customers/CustomerManagement.css"; // shared drawer/table/card styles
-import "../ServiceBillManagement.css";
+import "../InvoiceManagement.css";
 
 type Filter = "All" | (typeof BILL_STATUSES)[number];
 
-export default function ServiceBillManagement() {
-  const [bills, setBills] = useState<ServiceBill[]>([]);
+export default function InvoiceManagement() {
+  const [bills, setBills] = useState<Invoice[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [challans, setChallans] = useState<DeliveryChallan[]>([]);
@@ -45,9 +45,9 @@ export default function ServiceBillManagement() {
   const [filter, setFilter] = useState<Filter>("All");
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editing, setEditing] = useState<ServiceBill | null>(null);
-  const [viewing, setViewing] = useState<ServiceBill | null>(null);
-  const [deleting, setDeleting] = useState<ServiceBill | null>(null);
+  const [editing, setEditing] = useState<Invoice | null>(null);
+  const [viewing, setViewing] = useState<Invoice | null>(null);
+  const [deleting, setDeleting] = useState<Invoice | null>(null);
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const notify = (type: "success" | "error", text: string) => {
@@ -59,7 +59,7 @@ export default function ServiceBillManagement() {
     try {
       setLoading(true);
       const [b, c, p, d, r] = await Promise.all([
-        serviceBillApi.getAll(),
+        invoiceApi.getAll(),
         customerApi.getAll(),
         projectApi.getAll(),
         deliveryChallanApi.getAll(),
@@ -122,14 +122,14 @@ export default function ServiceBillManagement() {
   }, [bills]);
 
 
-  const handleProforma = (b: ServiceBill) =>
-  window.open(`/service-bills/${b._id}/proforma?download=1`, "_blank");
+  const handleProforma = (b: Invoice) =>
+  window.open(`/invoices/${b._id}/proforma?download=1`, "_blank", "noopener");
 
   const openAdd = () => {
     setEditing(null);
     setDrawerOpen(true);
   };
-  const openEdit = (b: ServiceBill) => {
+  const openEdit = (b: Invoice) => {
     if (!isEditable(b.approvalStatus)) return;
     setEditing(b);
     setDrawerOpen(true);
@@ -139,15 +139,15 @@ export default function ServiceBillManagement() {
     setEditing(null);
   };
 
-  const handleSave = async (payload: ServiceBillPayload) => {
+  const handleSave = async (payload: InvoicePayload) => {
     try {
       setSaving(true);
       if (editing) {
-        await serviceBillApi.update(editing._id, payload);
-        notify("success", "Service bill updated successfully");
+        await invoiceApi.update(editing._id, payload);
+        notify("success", "Invoice updated successfully");
       } else {
-        await serviceBillApi.create(payload);
-        notify("success", "Service bill created successfully");
+        await invoiceApi.create(payload);
+        notify("success", "Invoice created successfully");
       }
       closeDrawer();
       await load();
@@ -161,8 +161,8 @@ export default function ServiceBillManagement() {
   const handleDelete = async () => {
     if (!deleting) return;
     try {
-      await serviceBillApi.remove(deleting._id);
-      notify("success", "Service bill deleted");
+      await invoiceApi.remove(deleting._id);
+      notify("success", "Invoice deleted");
       setDeleting(null);
       await load();
     } catch (e) {
@@ -174,7 +174,7 @@ export default function ServiceBillManagement() {
     <div className="cm-page">
       <div className="cm-header">
         <div>
-          <h2>Service bills</h2>
+          <h2>Invoice Management</h2>
           <p>Create, approve and print service invoices</p>
         </div>
         <button className="cm-btn primary" onClick={openAdd}>
@@ -225,11 +225,11 @@ export default function ServiceBillManagement() {
         </div>
 
         {loading ? (
-          <div className="cm-state"><div className="cm-spinner" />Loading service bills...</div>
+          <div className="cm-state"><div className="cm-spinner" />Loading invoices...</div>
         ) : filtered.length === 0 ? (
           <div className="cm-state">
             <Receipt size={40} />
-            <strong>No service bills found</strong>
+            <strong>No invoices found</strong>
             <span>
               {bills.length === 0
                 ? "Create your first service invoice to get started."
@@ -242,7 +242,7 @@ export default function ServiceBillManagement() {
             )}
           </div>
         ) : (
-          <ServiceBillTable
+          <InvoiceTable
             bills={filtered}
             customers={customers}
             projects={projects}
@@ -257,7 +257,7 @@ export default function ServiceBillManagement() {
       </div>
 
       {drawerOpen && (
-        <ServiceBillForm
+        <InvoiceForm
           key={editing?._id ?? "new"}
           bill={editing}
           customers={customers}
@@ -272,7 +272,7 @@ export default function ServiceBillManagement() {
       )}
 
       {viewing && (
-        <ServiceBillView
+        <InvoiceView
           bill={viewing}
           customers={customers}
           projects={projects}

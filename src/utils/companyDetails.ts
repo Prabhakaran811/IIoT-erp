@@ -13,10 +13,10 @@ export const company = {
   jurisdiction: "COIMBATORE",
   bank: {
     accountName: "VEYON AUTOMATION & IIOT",
-    name: "",
-    accountNo: "",
-    branch: "",
-    ifsc: "",
+    name: "INDIAN BANK",
+    accountNo: "1213020000000001",
+    branch: "Sidco Industries Ltd, Coimbatore",
+    ifsc: "3412",
     upi: "",
   },
 };

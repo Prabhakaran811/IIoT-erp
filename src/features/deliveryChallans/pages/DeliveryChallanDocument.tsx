@@ -5,7 +5,7 @@ import { getErrorMessage } from "../../../utils/helpers";
 import { deliveryChallanApi } from "../deliveryChallanApi";
 import { downloadDeliveryChallan } from "../downloadDeliveryChallan";
 import type { DeliveryChallan } from "../deliveryChallanTypes";
-import "../../serviceBills/ServiceBillInvoice.css";
+import "../../invoices/InvoiceDocument.css";
 import "../DeliveryChallanManagement.css";
 
 export default function DeliveryChallanDocument() {

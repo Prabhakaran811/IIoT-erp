@@ -35,7 +35,8 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Operations",
     items: [
       { label: "Delivery Challans", path: "/delivery-challans", icon: Truck },
-      { label: "Service Bills", path: "/service-bills", icon: Receipt },
+      { label: "Invoice Management", path: "/invoices", icon: Receipt },
+      { label: "Service Bills", path: "/service-bill", icon: Receipt },
       { label: "Customer Payments", path: "/customer-payments", icon: Receipt },
     ],
   },

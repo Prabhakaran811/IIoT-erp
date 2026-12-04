@@ -25,7 +25,7 @@ export interface BillItem extends BillItemPayload {
   amount?: number;
 }
 
-export interface ServiceBill {
+export interface Invoice {
   _id: string;
   invoiceNumber: string;
   invoiceDate: string;
@@ -61,7 +61,7 @@ export interface ServiceBill {
 }
 
 // payload has NO totals on purpose: the backend calculates them
-export interface ServiceBillPayload {
+export interface InvoicePayload {
   invoiceNumber: string;
   invoiceDate: string;
   paymentDueDate: string;
@@ -116,7 +116,7 @@ const firstNum = (...vals: unknown[]): number | undefined => {
 };
 
 // prefer the server's calculated values, fall back to the estimate
-export const billTotals = (b: ServiceBill): Totals => {
+export const billTotals = (b: Invoice): Totals => {
   const calc = computeTotals(b.items, b.discount, b.gstRate);
   return {
     subtotal: firstNum(b.subtotal, b.subTotal) ?? calc.subtotal,

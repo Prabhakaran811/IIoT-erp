@@ -8,17 +8,19 @@ import ProjectManagement from "../features/projects/pages/ProjectManagement";
 import DeliveryChallanManagement from "../features/deliveryChallans/pages/DeliveryChallanManagement";
 import DeliveryChallanDocument from "../features/deliveryChallans/pages/DeliveryChallanDocument";
 import ServiceReportManagement from "../features/serviceReports/pages/ServiceReportManagement";
-import ServiceBillManagement from "../features/serviceBills/pages/ServiceBillManagement";
+import InvoiceManagement from "../features/invoices/pages/InvoiceManagement";
 import CustomerPaymentManagement from "../features/customerPayments/pages/CustomerPayments";
 import EmployeeManagement from "../features/employees/pages/EmployeeManagement";
 import LeaveManagement from "../features/employeeLeaves/pages/LeaveManagement";
-import ServiceBillInvoice from "../features/serviceBills/pages/ServiceBillInvoice";
-import ProformaInvoice from "../features/serviceBills/pages/ProformaInvoice";
+import InvoiceDocument from "../features/invoices/pages/InvoiceDocument";
+import ProformaInvoice from "../features/invoices/pages/ProformaInvoice";
+import ServiceBillDraft from "../features/serviceBills/ServiceBillDraft";
+import ServiceBillPdf from "../features/serviceBills/ServiceBillPdf";
 import PageHeader from "../components/common/PageHeader";
 import { NAV_SECTIONS } from "../utils/constants";
 
 const placeholders = NAV_SECTIONS.flatMap((s) => s.items).filter(
-  (i) => !["/dashboard", "/customers", "/projects", "/delivery-challans", "/service-bills", "/customer-payments", "/employees", "/leave-management"].includes(i.path)
+  (i) => !["/dashboard", "/customers", "/projects", "/delivery-challans", "/invoices", "/service-bill", "/customer-payments", "/employees", "/leave-management"].includes(i.path)
 );
 
 export default function AppRoutes() {
@@ -26,11 +28,14 @@ export default function AppRoutes() {
     <Routes>
       {/* public */}
       <Route path="/login" element={<Login />} />
-      <Route path="/service-bills/:id/invoice" element={<ServiceBillInvoice />} />
+      <Route path="/service-bills/:id/invoice" element={<InvoiceDocument />} />
       <Route path="/service-bills/:id/proforma" element={<ProformaInvoice />} />
+      <Route path="/invoices/:id/invoice" element={<InvoiceDocument />} />
+      <Route path="/invoices/:id/proforma" element={<ProformaInvoice />} />
 
       {/* protected: login required */}
       <Route element={<ProtectedRoute />}>
+        <Route path="/service-bill/:id/document" element={<ServiceBillPdf />} />
         <Route path="/delivery-challans/:id/document" element={<DeliveryChallanDocument />} />
         {/* layout: sidebar + navbar */}
         <Route element={<DashboardLayout />}>
@@ -39,7 +44,9 @@ export default function AppRoutes() {
           <Route path="/projects" element={<ProjectManagement />} />
           <Route path="/delivery-challans" element={<DeliveryChallanManagement />} />
           <Route path="/service-reports" element={<ServiceReportManagement />} />
-          <Route path="/service-bills" element={<ServiceBillManagement />} />
+          <Route path="/invoices" element={<InvoiceManagement />} />
+          <Route path="/service-bills" element={<Navigate to="/invoices" replace />} />
+          <Route path="/service-bill" element={<ServiceBillDraft />} />
           <Route path="/customer-payments" element={<CustomerPaymentManagement />} />
           <Route path="/employees" element={<EmployeeManagement />} />
           <Route path="/leave-management" element={<LeaveManagement />} />

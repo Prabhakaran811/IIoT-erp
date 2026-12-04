@@ -3,40 +3,40 @@ import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import { refId, type DeliveryChallan } from "../../deliveryChallans/deliveryChallanTypes";
 import type { ServiceReport } from "../../serviceReports/serviceReportTypes";
-import { billTotals, isEditable, type ServiceBill } from "../serviceBillTypes";
+import { billTotals, isEditable, type Invoice } from "../invoiceTypes";
 import { formatDate, formatMoney } from "../../../utils/helpers";
 
 interface Props {
-  bills: ServiceBill[];
+  bills: Invoice[];
   customers: Customer[];
   projects: Project[];
   challans: DeliveryChallan[];
   reports: ServiceReport[];
-  onView: (b: ServiceBill) => void;
-  onEdit: (b: ServiceBill) => void;
-  onDelete: (b: ServiceBill) => void;
-  onProforma: (b: ServiceBill) => void;
+  onView: (b: Invoice) => void;
+  onEdit: (b: Invoice) => void;
+  onDelete: (b: Invoice) => void;
+  onProforma: (b: Invoice) => void;
 }
 
 const statusClass = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
 
-const handleView = (b: ServiceBill) =>
-  window.open(`/service-bills/${b._id}/invoice?download=1`, "_blank");
+const handleView = (b: Invoice) =>
+  window.open(`/invoices/${b._id}/invoice?download=1`, "_blank", "noopener");
 
-export const customerOf = (b: ServiceBill, customers: Customer[]) =>
+export const customerOf = (b: Invoice, customers: Customer[]) =>
   customers.find((x) => x._id === refId(b.customer));
 
-export const customerNameOf = (b: ServiceBill, customers: Customer[]) =>
+export const customerNameOf = (b: Invoice, customers: Customer[]) =>
   (typeof b.customer === "object" && b.customer?.customerLegalName) ||
   customerOf(b, customers)?.customerLegalName ||
   "-";
 
-export const projectNameOf = (b: ServiceBill, projects: Project[]) =>
+export const projectNameOf = (b: Invoice, projects: Project[]) =>
   (typeof b.project === "object" && b.project?.projectName) ||
   projects.find((x) => x._id === refId(b.project))?.projectName ||
   "-";
 
-export const reportNumberOf = (b: ServiceBill, reports: ServiceReport[]) => {
+export const reportNumberOf = (b: Invoice, reports: ServiceReport[]) => {
   if (!b.serviceReport) return "";
   return (
     (typeof b.serviceReport === "object" && b.serviceReport.serviceReportNumber) ||
@@ -45,7 +45,7 @@ export const reportNumberOf = (b: ServiceBill, reports: ServiceReport[]) => {
   );
 };
 
-export const challanNumberOf = (b: ServiceBill, challans: DeliveryChallan[]) => {
+export const challanNumberOf = (b: Invoice, challans: DeliveryChallan[]) => {
   if (!b.deliveryChallan) return "";
   return (
     (typeof b.deliveryChallan === "object" && b.deliveryChallan.challanNumber) ||
@@ -54,7 +54,7 @@ export const challanNumberOf = (b: ServiceBill, challans: DeliveryChallan[]) => 
   );
 };
 
-export default function ServiceBillTable({
+export default function InvoiceTable({
   bills,
   customers,
    onProforma,

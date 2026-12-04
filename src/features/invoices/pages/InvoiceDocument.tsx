@@ -18,7 +18,7 @@ async function getJson<T>(path: string): Promise<T> {
   return json.data as T;
 }
 
-export default function ServiceBillInvoice() {
+export default function InvoiceDocument() {
   const { id } = useParams<{ id: string }>();
   const [params] = useSearchParams();
   const sheetRef = useRef<HTMLDivElement>(null);
