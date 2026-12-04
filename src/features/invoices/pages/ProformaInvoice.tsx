@@ -6,17 +6,12 @@ import html2pdf from "html2pdf.js";
 import ProformaSheet from "../components/ProformaSheet";
 import type { InvoiceBill, InvoiceCustomer } from "../components/InvoiceSheet";
 
-// Use your existing API base / axios instance if you have one.
-const API_BASE = "https://veyon-erp-server.onrender.com/api";
+import api from "../../../services/api";
+import type { CompanyDetails } from "../../../utils/companyDetails";
+import { companyDetailsApi } from "../../companyDetails/companyDetailsApi";
 
 async function getJson<T>(path: string): Promise<T> {
-  const token = localStorage.getItem("token"); // remove if your API has no auth
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-  });
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  const json = await res.json();
-  return json.data as T;
+  return (await api.get<{ data: T }>(path)).data.data;
 }
 
 export default function ProformaInvoice() {
@@ -27,6 +22,7 @@ export default function ProformaInvoice() {
 
   const [bill, setBill] = useState<InvoiceBill | null>(null);
   const [customer, setCustomer] = useState<InvoiceCustomer | null>(null);
+  const [company, setCompany] = useState<CompanyDetails | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +30,11 @@ export default function ProformaInvoice() {
     if (!id) return;
     (async () => {
       try {
-        const b = await getJson<InvoiceBill>(`/service-bills/${id}`);
+        const [b, profile] = await Promise.all([
+          getJson<InvoiceBill>(`/service-bills/${id}`),
+          companyDetailsApi.forDocument(),
+        ]);
+        setCompany(profile);
         setBill(b);
         // the bill only carries customer code + name, so load the full customer for GSTIN/address
         const customerId = typeof b.customer === "object" ? b.customer._id : b.customer;
@@ -79,7 +79,7 @@ export default function ProformaInvoice() {
   }, [bill, customer]);
 
   if (error) return <div className="pf-state">{error}</div>;
-  if (!bill) return <div className="pf-state">Loading invoice...</div>;
+  if (!bill || !company) return <div className="pf-state">Loading invoice...</div>;
 
   return (
     <div className="pf-page">
@@ -95,7 +95,7 @@ export default function ProformaInvoice() {
         </div>
       </div>
       <div className="pf-scroll">
-        <ProformaSheet ref={sheetRef} bill={bill} customer={customer} />
+        <ProformaSheet ref={sheetRef} bill={bill} customer={customer} company={company} />
       </div>
     </div>
   );

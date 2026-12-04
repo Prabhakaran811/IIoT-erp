@@ -25,6 +25,7 @@ interface Props {
   challans: DeliveryChallan[];
   reports: ServiceReport[];
   nextNumber: string;
+  proforma?: boolean;
   saving: boolean;
   onSubmit: (payload: InvoicePayload) => void;
   onClose: () => void;
@@ -131,6 +132,7 @@ export default function InvoiceForm({
   challans,
   reports,
   nextNumber,
+  proforma,
   saving,
   onSubmit,
   onClose,
@@ -303,7 +305,7 @@ export default function InvoiceForm({
       <aside className="cm-drawer sb-drawer">
         <div className="cm-drawer-head">
           <div>
-            <h3>{bill ? "Edit invoice" : "New invoice"}</h3>
+            <h3>{bill ? "Edit" : "New"} {proforma ? "proforma invoice" : "invoice"}</h3>
             <p>{bill ? bill.invoiceNumber : "Fill in the invoice details"}</p>
           </div>
           <button className="cm-icon-btn" onClick={onClose} aria-label="Close">
@@ -316,7 +318,7 @@ export default function InvoiceForm({
             {/* invoice details */}
             <div className="cm-section">Invoice details</div>
             <div className="cm-grid">
-              {input("Invoice number", "invoiceNumber", { required: true })}
+              {input(proforma ? "Proforma number" : "Invoice number", "invoiceNumber", { required: true })}
               {input("Invoice date", "invoiceDate", {
                 type: "date",
                 required: true,

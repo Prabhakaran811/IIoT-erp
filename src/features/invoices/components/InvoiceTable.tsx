@@ -1,4 +1,5 @@
-import { Eye, FileText, Pencil, Trash2, Lock, CalendarDays, Wrench, Truck } from "lucide-react";
+import { Eye, Pencil, Trash2, Lock, CalendarDays, Wrench, Truck } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import { refId, type DeliveryChallan } from "../../deliveryChallans/deliveryChallanTypes";
@@ -12,10 +13,11 @@ interface Props {
   projects: Project[];
   challans: DeliveryChallan[];
   reports: ServiceReport[];
-  onView: (b: Invoice) => void;
+  proformas?: boolean;
+  converting?: boolean;
+  onConvert: (b: Invoice) => void;
   onEdit: (b: Invoice) => void;
   onDelete: (b: Invoice) => void;
-  onProforma: (b: Invoice) => void;
 }
 
 const statusClass = (s: string) => s.toLowerCase().replace(/\s+/g, "-");
@@ -57,7 +59,9 @@ export const challanNumberOf = (b: Invoice, challans: DeliveryChallan[]) => {
 export default function InvoiceTable({
   bills,
   customers,
-   onProforma,
+  proformas,
+  converting,
+  onConvert,
   projects,
   challans,
   reports,
@@ -92,6 +96,14 @@ export default function InvoiceTable({
                     <CalendarDays size={13} /> {formatDate(b.invoiceDate)}
                   </div>
                   <div className="cm-sub">Due {formatDate(b.paymentDueDate)}</div>
+                  {proformas && (
+                    <div className="invoice-conversion-action">
+                      {b.convertedInvoiceId
+                        ? <Link className="cm-btn ghost" to={`/invoices/${b.convertedInvoiceId}/invoice`} target="_blank" rel="noopener">View linked invoice</Link>
+                        : <button className="cm-btn ghost" disabled={converting || ["Cancelled", "Rejected"].includes(b.approvalStatus)}
+                          onClick={() => onConvert(b)}>Create invoice</button>}
+                    </div>
+                  )}
                 </td>
 
                 <td>
@@ -133,28 +145,26 @@ export default function InvoiceTable({
 
                 <td>
                   <div className="cm-actions">
-                    <button className="cm-icon-btn" title="View / Print" onClick={() => handleView(b)}>
+                    <button className="cm-icon-btn" title="View / Print" aria-label="View PDF"
+                      onClick={() => proformas ? window.open(`/invoices/${b._id}/proforma`, "_blank", "noopener") : handleView(b)}>
                       <Eye size={16} />
                     </button>
-                    <button className="cm-icon-btn" title="Proforma Invoice" onClick={() => onProforma(b)}>
-  <FileText size={16} />
-</button>
                     <button
                       className="cm-icon-btn"
-                      disabled={!editable}
+                      disabled={!editable || Boolean(b.convertedInvoiceId)}
                       title={editable ? "Edit" : "Only Draft invoices can be edited"}
                       onClick={() => onEdit(b)}
                     >
                       {editable ? <Pencil size={16} /> : <Lock size={16} />}
                     </button>
-                    <button
+                    {!proformas && !b.proformaId && <button
                       className="cm-icon-btn danger"
                       disabled={!editable}
                       title={editable ? "Delete" : "Only Draft invoices can be deleted"}
                       onClick={() => onDelete(b)}
                     >
                       <Trash2 size={16} />
-                    </button>
+                    </button>}
                   </div>
                 </td>
               </tr>

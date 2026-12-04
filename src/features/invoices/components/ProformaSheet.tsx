@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { company } from "../../../utils/companyDetails";
+import type { CompanyDetails } from "../../../utils/companyDetails";
 import { amountInWords } from "../../../utils/amountInWords";
 import type { InvoiceBill, InvoiceCustomer } from "./InvoiceSheet";
 import "../ProformaInvoice.css";
@@ -14,20 +14,22 @@ const money = (n: number) =>
   Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const VALID_DAYS = 15;
-const TERMS = [
+const termsFor = (companyName: string) => [
   "This is a Proforma Invoice and not a tax invoice. A Tax Invoice will be issued on supply / completion of services.",
   "Work will commence only after receipt of the advance payment.",
   "Prices are valid until the 'Valid Until' date mentioned above.",
-  `Payment by cheque / NEFT / RTGS / UPI in favour of ${company.name.toUpperCase()}.`,
+  `Payment by cheque / NEFT / RTGS / UPI in favour of ${companyName.toUpperCase()}.`,
   "Any change in scope of work may revise the quoted amount.",
 ];
 
 interface Props {
   bill: InvoiceBill;
   customer: InvoiceCustomer | null;
+  company: CompanyDetails;
 }
 
-const ProformaSheet = forwardRef<HTMLDivElement, Props>(({ bill, customer }, ref) => {
+const ProformaSheet = forwardRef<HTMLDivElement, Props>(({ bill, customer, company }, ref) => {
+  const TERMS = termsFor(company.name);
   const customerName =
     customer?.customerLegalName ||
     (typeof bill.customer === "object" ? bill.customer.customerLegalName : "-");

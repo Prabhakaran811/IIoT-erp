@@ -1,13 +1,14 @@
 import type { Ref } from "react";
 import { amountInWords } from "../../utils/amountInWords";
-import { company } from "../../utils/companyDetails";
+import type { CompanyDetails } from "../../utils/companyDetails";
 import { formatDate, formatMoney } from "../../utils/helpers";
 import type { SavedBill } from "./serviceBillDocumentApi";
 import logo from "./veyon-logo.png";
 import "../invoices/InvoiceDocument.css";
 
-export default function ServiceBillSheet({ bill, sheetRef }: {
+export default function ServiceBillSheet({ bill, sheetRef, company }: {
   bill: SavedBill;
+  company: CompanyDetails;
   sheetRef: Ref<HTMLDivElement>;
 }) {
   const customer = bill.customerSnapshot;
@@ -30,7 +31,7 @@ export default function ServiceBillSheet({ bill, sheetRef }: {
       <header className="sb-doc-header">
         <div>
           <img src={logo} alt="Veyon Automation" />
-          <div>{company.address}</div>
+          <div>{company.address}{company.pincode && ` - ${company.pincode}`}</div>
           <div>{[company.phone.trim(), company.email].filter(Boolean).join(" | ")}</div>
           {company.gstin && <div>GSTIN/UIN: <strong>{company.gstin}</strong></div>}
         </div>

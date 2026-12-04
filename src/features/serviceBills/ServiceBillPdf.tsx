@@ -4,23 +4,26 @@ import html2pdf from "html2pdf.js";
 import { getErrorMessage } from "../../utils/helpers";
 import { serviceBillDocumentApi, type SavedBill } from "./serviceBillDocumentApi";
 import ServiceBillSheet from "./ServiceBillSheet";
+import type { CompanyDetails } from "../../utils/companyDetails";
+import { companyDetailsApi } from "../companyDetails/companyDetailsApi";
 import "./ServiceBillDraft.css";
 
 export default function ServiceBillPdf() {
   const { id } = useParams();
-  const [result, setResult] = useState<{ id: string; bill?: SavedBill; error?: string }>();
+  const [result, setResult] = useState<{ id: string; bill: SavedBill; company: CompanyDetails } | { id: string; error: string }>();
   const [pdfError, setPdfError] = useState("");
   const [busy, setBusy] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const saving = useRef(false);
   const current = result?.id === id ? result : undefined;
-  const bill = current?.bill;
+  const document = current && "bill" in current ? current : undefined;
+  const bill = document?.bill;
 
   useEffect(() => {
     if (!id) return;
     let active = true;
-    serviceBillDocumentApi.get(id).then((data) => {
-      if (active) setResult({ id, bill: data });
+    Promise.all([serviceBillDocumentApi.get(id), companyDetailsApi.forDocument()]).then(([bill, company]) => {
+      if (active) setResult({ id, bill, company });
     }).catch((error: unknown) => {
       if (active) setResult({ id, error: getErrorMessage(error) });
     });
@@ -67,9 +70,9 @@ export default function ServiceBillPdf() {
           This draft has no saved GST totals. Return to Service Bills, edit the draft, and save the Discount and GST fields.
         </p>
       )}
-      {current?.error ? <p className="inv-state" role="alert">{current.error}</p>
+      {current && "error" in current ? <p className="inv-state" role="alert">{current.error}</p>
         : !bill ? <p className="inv-state" role="status">Loading service bill…</p>
-        : <div className="sb-preview"><div className="sb-paper"><ServiceBillSheet bill={bill} sheetRef={sheet} /></div></div>}
+        : <div className="sb-preview"><div className="sb-paper"><ServiceBillSheet bill={document.bill} sheetRef={sheet} company={document.company} /></div></div>}
     </main>
   );
 }

@@ -66,7 +66,7 @@
 .inv-two .lbl { display: block; margin-bottom: 2px; }
 .inv-two strong.n { display: block; font-size: 13px; }
 .gap { height: 6px; }
-.inv-two.foot { border-top: 1px solid #444; border-bottom: 0; margin-top: auto; }
+.inv-two.foot { border-top: 1px solid #444; border-bottom: 0;  }
 
 .inv-meta { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #444; }
 .inv-meta > div { padding: 4px 8px; min-height: 30px; border-bottom: 1px solid #ccc; }

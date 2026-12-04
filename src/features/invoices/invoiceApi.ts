@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import api from "../../services/api";
 import type { Invoice, InvoicePayload } from "./invoiceTypes";
 
@@ -12,7 +13,17 @@ const pickList = (res: any): Invoice[] => {
 };
 
 export const invoiceApi = {
-  getAll: async (): Promise<Invoice[]> => pickList(await api.get("/service-bills")),
+  getAll: async (proformas = false): Promise<Invoice[]> => {
+    try {
+      return pickList(await api.get(proformas ? "/invoices/proformas" : "/service-bills"));
+    } catch (error) {
+      if (proformas && isAxiosError(error) && (error.response?.status === 404 ||
+        (error.response?.status === 400 && error.response.data?.message === "Invalid Service Bill ID"))) {
+        throw new Error("This backend does not have the Proforma Invoice routes. Restart it with the latest ERP backend build.");
+      }
+      throw error;
+    }
+  },
 
   getById: async (id: string): Promise<Invoice> =>
     pickOne(await api.get(`/service-bills/${id}`)),
@@ -22,8 +33,10 @@ export const invoiceApi = {
     const body: Partial<InvoicePayload> = { ...payload };
     if (!body.deliveryChallan) delete body.deliveryChallan;
     if (!body.serviceReport) delete body.serviceReport;
-    return pickOne(await api.post("/service-bills", body));
+    return pickOne(await api.post("/invoices/proformas", body));
   },
+  convert: async (id: string): Promise<Invoice> =>
+    pickOne(await api.post(`/invoices/proformas/${id}/convert`)),
 
   // null clears a reference
   update: async (id: string, payload: Partial<InvoicePayload>): Promise<Invoice> =>

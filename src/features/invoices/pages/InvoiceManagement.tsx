@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Plus, Search, Receipt, FileText, CheckCircle, IndianRupee,
   AlertTriangle, CheckCircle2, XCircle,
@@ -33,7 +34,7 @@ import "../InvoiceManagement.css";
 
 type Filter = "All" | (typeof BILL_STATUSES)[number];
 
-export default function InvoiceManagement() {
+export default function InvoiceManagement({ proformas = false }: { proformas?: boolean }) {
   const [bills, setBills] = useState<Invoice[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -48,6 +49,11 @@ export default function InvoiceManagement() {
   const [editing, setEditing] = useState<Invoice | null>(null);
   const [viewing, setViewing] = useState<Invoice | null>(null);
   const [deleting, setDeleting] = useState<Invoice | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [eligibleProformas, setEligibleProformas] = useState<Invoice[]>([]);
+  const [selectedProformaId, setSelectedProformaId] = useState("");
+  const [loadingProformas, setLoadingProformas] = useState(false);
+  const [pickerError, setPickerError] = useState("");
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const notify = (type: "success" | "error", text: string) => {
@@ -59,7 +65,7 @@ export default function InvoiceManagement() {
     try {
       setLoading(true);
       const [b, c, p, d, r] = await Promise.all([
-        invoiceApi.getAll(),
+        invoiceApi.getAll(proformas),
         customerApi.getAll(),
         projectApi.getAll(),
         deliveryChallanApi.getAll(),
@@ -75,7 +81,7 @@ export default function InvoiceManagement() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [proformas]);
 
   useEffect(() => {
     load();
@@ -111,7 +117,7 @@ export default function InvoiceManagement() {
 
   // next number like INV-2026-004
   const nextNumber = useMemo(() => {
-    const prefix = `INV-${new Date().getFullYear()}-`;
+    const prefix = `PF-${new Date().getFullYear()}-`;
     const nums = bills
       .map((b) => b.invoiceNumber)
       .filter((n) => n?.startsWith(prefix))
@@ -122,8 +128,44 @@ export default function InvoiceManagement() {
   }, [bills]);
 
 
-  const handleProforma = (b: Invoice) =>
-  window.open(`/invoices/${b._id}/proforma?download=1`, "_blank", "noopener");
+  const showPicker = useCallback((dialog: HTMLDialogElement | null) => {
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  async function openInvoicePicker() {
+    setPickerOpen(true);
+    setSelectedProformaId("");
+    setEligibleProformas([]);
+    setPickerError("");
+    setLoadingProformas(true);
+    try {
+      const records = await invoiceApi.getAll(true);
+      setEligibleProformas(records.filter((record) =>
+        !record.convertedInvoiceId && !["Cancelled", "Rejected"].includes(record.approvalStatus)
+      ));
+    } catch (error) {
+      setPickerError(getErrorMessage(error));
+    } finally {
+      setLoadingProformas(false);
+    }
+  }
+
+  async function convert(bill: Invoice) {
+    if (saving) return;
+    setSaving(true);
+    setPickerError("");
+    try {
+      const invoice = await invoiceApi.convert(bill._id);
+      setPickerOpen(false);
+      notify("success", `Created draft invoice ${invoice.invoiceNumber}`);
+      await load();
+    } catch (error) {
+      if (pickerOpen) setPickerError(getErrorMessage(error));
+      else notify("error", getErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const openAdd = () => {
     setEditing(null);
@@ -147,7 +189,7 @@ export default function InvoiceManagement() {
         notify("success", "Invoice updated successfully");
       } else {
         await invoiceApi.create(payload);
-        notify("success", "Invoice created successfully");
+        notify("success", "Proforma invoice created successfully");
       }
       closeDrawer();
       await load();
@@ -174,13 +216,53 @@ export default function InvoiceManagement() {
     <div className="cm-page">
       <div className="cm-header">
         <div>
-          <h2>Invoice Management</h2>
-          <p>Create, approve and print service invoices</p>
+          <h2>{proformas ? "Proforma Invoice" : "Invoice"}</h2>
+          <p>{proformas ? "Create proforma invoices and convert them to invoices" : "Manage invoices created from proforma invoices"}</p>
         </div>
-        <button className="cm-btn primary" onClick={openAdd}>
-          <Plus size={18} /> New invoice
+        <button className="cm-btn primary" disabled={saving} onClick={proformas ? openAdd : openInvoicePicker}>
+          <Plus size={18} /> {proformas ? "New proforma invoice" : "Create invoice"}
         </button>
       </div>
+
+      {pickerOpen && (
+        <dialog className="cm-modal invoice-proforma-picker" ref={showPicker}
+          aria-labelledby="invoice-picker-title" onCancel={(event) => {
+            event.preventDefault();
+            if (!saving && !loadingProformas) setPickerOpen(false);
+          }}>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const selected = eligibleProformas.find((record) => record._id === selectedProformaId);
+            if (selected) void convert(selected);
+          }}>
+            <h3 id="invoice-picker-title">Create invoice</h3>
+            {loadingProformas ? <p role="status">Loading proforma invoices…</p> : eligibleProformas.length ? (
+              <div className="cm-field">
+                <label htmlFor="invoice-source-proforma">Proforma invoice</label>
+                <select id="invoice-source-proforma" required disabled={saving}
+                  value={selectedProformaId} onChange={(event) => setSelectedProformaId(event.target.value)}>
+                  <option value="">Select a proforma invoice</option>
+                  {eligibleProformas.map((record) => (
+                    <option key={record._id} value={record._id}>
+                      {record.invoiceNumber} · {customerNameOf(record, customers)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : !pickerError && (
+              <p>No eligible proforma invoices. <Link to="/proforma-invoices">Open Proforma Invoice</Link></p>
+            )}
+            {pickerError && <p role="alert">{pickerError}</p>}
+            <div className="cm-modal-actions">
+              <button type="button" className="cm-btn ghost" disabled={saving || loadingProformas}
+                onClick={() => setPickerOpen(false)}>Cancel</button>
+              <button className="cm-btn primary" disabled={!selectedProformaId || saving}>
+                {saving ? "Creating…" : "Create invoice"}
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
 
       <div className="cm-stats">
         <div className="cm-stat">
@@ -229,15 +311,15 @@ export default function InvoiceManagement() {
         ) : filtered.length === 0 ? (
           <div className="cm-state">
             <Receipt size={40} />
-            <strong>No invoices found</strong>
+            <strong>No {proformas ? "proforma invoices" : "invoices"} found</strong>
             <span>
               {bills.length === 0
-                ? "Create your first service invoice to get started."
+                ? (proformas ? "Create your first proforma invoice to get started." : "Select Create invoice to convert an existing proforma invoice.")
                 : "Try a different search or status filter."}
             </span>
-            {bills.length === 0 && (
+            {proformas && bills.length === 0 && (
               <button className="cm-btn primary" onClick={openAdd}>
-                <Plus size={18} /> New invoice
+                <Plus size={18} /> New proforma invoice
               </button>
             )}
           </div>
@@ -248,8 +330,9 @@ export default function InvoiceManagement() {
             projects={projects}
             challans={challans}
             reports={reports}
-            onView={setViewing}
-            onProforma={handleProforma}
+            proformas={proformas}
+            converting={saving}
+            onConvert={convert}
             onEdit={openEdit}
             onDelete={setDeleting}
           />
@@ -265,6 +348,7 @@ export default function InvoiceManagement() {
           challans={challans}
           reports={reports}
           nextNumber={nextNumber}
+          proforma={proformas}
           saving={saving}
           onSubmit={handleSave}
           onClose={closeDrawer}

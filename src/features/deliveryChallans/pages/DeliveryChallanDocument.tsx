@@ -5,12 +5,14 @@ import { getErrorMessage } from "../../../utils/helpers";
 import { deliveryChallanApi } from "../deliveryChallanApi";
 import { downloadDeliveryChallan } from "../downloadDeliveryChallan";
 import type { DeliveryChallan } from "../deliveryChallanTypes";
+import type { CompanyDetails } from "../../../utils/companyDetails";
+import { companyDetailsApi } from "../../companyDetails/companyDetailsApi";
 import "../../invoices/InvoiceDocument.css";
 import "../DeliveryChallanManagement.css";
 
 export default function DeliveryChallanDocument() {
   const { id } = useParams();
-  const [result, setResult] = useState<{ id: string; challan?: DeliveryChallan; error?: string }>();
+  const [result, setResult] = useState<{ id: string; challan: DeliveryChallan; company: CompanyDetails } | { id: string; error: string }>();
   const [pdfError, setPdfError] = useState("");
   const [busy, setBusy] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
@@ -19,8 +21,8 @@ export default function DeliveryChallanDocument() {
   useEffect(() => {
     if (!id) return;
     let active = true;
-    deliveryChallanApi.getById(id).then((challan) => {
-      if (active) setResult({ id, challan });
+    Promise.all([deliveryChallanApi.getById(id), companyDetailsApi.forDocument()]).then(([challan, company]) => {
+      if (active) setResult({ id, challan, company });
     }).catch((error: unknown) => {
       if (active) setResult({ id, error: getErrorMessage(error) });
     });
@@ -28,7 +30,8 @@ export default function DeliveryChallanDocument() {
   }, [id]);
 
   const current = result?.id === id ? result : undefined;
-  const c = current?.challan;
+  const document = current && "challan" in current ? current : undefined;
+  const c = document?.challan;
 
   async function download() {
     if (!sheet.current || !c || saving.current) return;
@@ -58,14 +61,14 @@ export default function DeliveryChallanDocument() {
         </div>
       </div>
       {pdfError && <p className="dc-document-error" role="alert">{pdfError}</p>}
-      {current?.error ? (
+      {current && "error" in current ? (
         <p className="inv-state" role="alert">{current.error}</p>
-      ) : !c ? (
+      ) : !document ? (
         <p className="inv-state" role="status">Loading delivery challan…</p>
       ) : (
         <div className="inv-scroll dc-document-scroll">
           <div className="dc-paper">
-            <DeliveryChallanSheet challan={c} sheetRef={sheet} />
+            <DeliveryChallanSheet challan={document.challan} sheetRef={sheet} company={document.company} />
           </div>
         </div>
       )}

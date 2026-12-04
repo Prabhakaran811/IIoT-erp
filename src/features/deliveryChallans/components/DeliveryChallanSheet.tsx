@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { company } from "../../../utils/companyDetails";
+import type { CompanyDetails } from "../../../utils/companyDetails";
 import { formatDate } from "../../../utils/helpers";
 import { totalQty, type DeliveryChallan } from "../deliveryChallanTypes";
 
@@ -7,8 +7,9 @@ const Cell = ({ label, value }: { label: string; value?: string }) => (
   <div><span>{label}</span><strong>{value || "-"}</strong></div>
 );
 
-export default function DeliveryChallanSheet({ challan: c, sheetRef }: {
+export default function DeliveryChallanSheet({ challan: c, sheetRef, company }: {
   challan: DeliveryChallan;
+  company: CompanyDetails;
   sheetRef: Ref<HTMLDivElement>;
 }) {
   const customer = typeof c.customer === "object" ? c.customer : null;

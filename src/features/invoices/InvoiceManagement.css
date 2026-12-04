@@ -149,3 +149,30 @@
   .sb-print .cm-drawer-head h3 { color: #000 !important; }
   .sb-no-print { display: none !important; }
 }
+.invoice-conversion-action {
+  margin-top: 8px;
+}
+
+.invoice-proforma-picker.cm-modal {
+  border: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.invoice-proforma-picker::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.invoice-proforma-picker .cm-field {
+  margin: 16px 0;
+  text-align: left;
+}
+
+.invoice-proforma-picker select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d6ddd2;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}

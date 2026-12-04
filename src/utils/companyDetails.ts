@@ -1,4 +1,4 @@
-// Seller details printed on every invoice. Fill in the empty values.
+// Original billing profile used until an administrator saves a company profile.
 export const company = {
   name: "VEYON Automation & IIoT",
   address: "DOOR NO. 9, SITE NO.G, KEERANATHAM ROAD, KARATTUMEDU, COMIBATORE- 641035",
@@ -20,3 +20,5 @@ export const company = {
     upi: "",
   },
 };
+
+export type CompanyDetails = typeof company;

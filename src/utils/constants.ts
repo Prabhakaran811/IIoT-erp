@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Users, FolderKanban, 
   type LucideIcon,
   Truck,
-  Wrench, Receipt, CalendarDays,
+  Wrench, Receipt, CalendarDays, Building2,
 } from "lucide-react";
 
 export interface NavItem {
@@ -21,6 +21,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Main",
     items: [
       { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+      { label: "Company Details", path: "/company-details", icon: Building2 },
     ],
   },
   {
@@ -35,7 +36,13 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Operations",
     items: [
       { label: "Delivery Challans", path: "/delivery-challans", icon: Truck },
-      { label: "Invoice Management", path: "/invoices", icon: Receipt },
+    ],
+  },
+  {
+    title: "Bills",
+    items: [
+      { label: "Proforma Invoice", path: "/proforma-invoices", icon: Receipt },
+      { label: "Invoice", path: "/invoices", icon: Receipt },
       { label: "Service Bills", path: "/service-bill", icon: Receipt },
       { label: "Customer Payments", path: "/customer-payments", icon: Receipt },
     ],

@@ -31,6 +31,8 @@ export interface Invoice {
   invoiceDate: string;
   paymentDueDate: string;
   approvalStatus: string;
+  proformaId?: string;
+  convertedInvoiceId?: string;
 
   deliveryChallan?: string | ChallanRef | null;
   serviceReport?: string | ReportRef | null;

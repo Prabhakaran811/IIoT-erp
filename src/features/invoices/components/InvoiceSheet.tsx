@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { company } from "../../../utils/companyDetails";
+import type { CompanyDetails } from "../../../utils/companyDetails";
 import { amountInWords } from "../../../utils/amountInWords";
 import "../InvoiceDocument.css";
 
@@ -60,9 +60,10 @@ const money = (n: number) =>
 interface Props {
   bill: InvoiceBill;
   customer: InvoiceCustomer | null;
+  company: CompanyDetails;
 }
 
-const InvoiceSheet = forwardRef<HTMLDivElement, Props>(({ bill, customer }, ref) => {
+const InvoiceSheet = forwardRef<HTMLDivElement, Props>(({ bill, customer, company }, ref) => {
   const customerName =
     customer?.customerLegalName ||
     (typeof bill.customer === "object" ? bill.customer.customerLegalName : "-");

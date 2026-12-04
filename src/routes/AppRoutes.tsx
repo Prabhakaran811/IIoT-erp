@@ -16,11 +16,12 @@ import InvoiceDocument from "../features/invoices/pages/InvoiceDocument";
 import ProformaInvoice from "../features/invoices/pages/ProformaInvoice";
 import ServiceBillDraft from "../features/serviceBills/ServiceBillDraft";
 import ServiceBillPdf from "../features/serviceBills/ServiceBillPdf";
+import CompanyDetailsPage from "../features/companyDetails/CompanyDetailsPage";
 import PageHeader from "../components/common/PageHeader";
 import { NAV_SECTIONS } from "../utils/constants";
 
 const placeholders = NAV_SECTIONS.flatMap((s) => s.items).filter(
-  (i) => !["/dashboard", "/customers", "/projects", "/delivery-challans", "/invoices", "/service-bill", "/customer-payments", "/employees", "/leave-management"].includes(i.path)
+  (i) => !["/dashboard", "/company-details", "/customers", "/projects", "/delivery-challans", "/invoices", "/proforma-invoices", "/service-bill", "/customer-payments", "/employees", "/leave-management"].includes(i.path)
 );
 
 export default function AppRoutes() {
@@ -40,11 +41,13 @@ export default function AppRoutes() {
         {/* layout: sidebar + navbar */}
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/company-details" element={<CompanyDetailsPage />} />
           <Route path="/customers" element={<CustomerManagement />} />
           <Route path="/projects" element={<ProjectManagement />} />
           <Route path="/delivery-challans" element={<DeliveryChallanManagement />} />
           <Route path="/service-reports" element={<ServiceReportManagement />} />
-          <Route path="/invoices" element={<InvoiceManagement />} />
+          <Route path="/invoices" element={<InvoiceManagement key="invoices" />} />
+          <Route path="/proforma-invoices" element={<InvoiceManagement key="proformas" proformas />} />
           <Route path="/service-bills" element={<Navigate to="/invoices" replace />} />
           <Route path="/service-bill" element={<ServiceBillDraft />} />
           <Route path="/customer-payments" element={<CustomerPaymentManagement />} />
