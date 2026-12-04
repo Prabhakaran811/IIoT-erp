@@ -12,11 +12,11 @@ export const company = {
   stateCode: "33",
   jurisdiction: "COIMBATORE",
   bank: {
-    accountName: "VEYON AUTOMATION & IIOT",
-    name: "INDIAN BANK",
-    accountNo: "1213020000000001",
-    branch: "Sidco Industries Ltd, Coimbatore",
-    ifsc: "3412",
+    accountName: "Surya S",
+    name: "STATE BANK OF INDIA",
+    accountNo: "40734252504",
+    branch: "LALGUDI, TRICHY",
+    ifsc: "SBIN0000985",
     upi: "",
   },
 };
