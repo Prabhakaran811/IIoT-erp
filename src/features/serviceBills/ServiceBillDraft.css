@@ -37,7 +37,7 @@
   border-bottom: 2px solid #1e5a40;
   margin-bottom: 10px;
 }
-.sb-doc-header img { display: block; width: 150px; height: auto; margin: 0 0 3px; }
+.sb-doc-header img { display: block; width: 180px; max-width: 100%; height: auto; margin: 0 0 3px; }
 .sb-doc-title { text-align: right; }
 .sb-doc-title h1 { margin: 0 0 2px; color: #1e5a40; font-size: 25px; line-height: 1.12; }
 .sb-sheet .sb-parties { border-top: 1px solid #444; }
