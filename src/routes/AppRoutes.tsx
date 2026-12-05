@@ -11,6 +11,7 @@ import ServiceReportManagement from "../features/serviceReports/pages/ServiceRep
 import InvoiceManagement from "../features/invoices/pages/InvoiceManagement";
 import CustomerPaymentManagement from "../features/customerPayments/pages/CustomerPayments";
 import EmployeeManagement from "../features/employees/pages/EmployeeManagement";
+import EmployeeTasksPage from "../features/employeeTasks/EmployeeTasksPage";
 import LeaveManagement from "../features/employeeLeaves/pages/LeaveManagement";
 import InvoiceDocument from "../features/invoices/pages/InvoiceDocument";
 import ProformaInvoice from "../features/invoices/pages/ProformaInvoice";
@@ -21,7 +22,7 @@ import PageHeader from "../components/common/PageHeader";
 import { NAV_SECTIONS } from "../utils/constants";
 
 const placeholders = NAV_SECTIONS.flatMap((s) => s.items).filter(
-  (i) => !["/dashboard", "/company-details", "/customers", "/projects", "/delivery-challans", "/invoices", "/proforma-invoices", "/service-bill", "/customer-payments", "/employees", "/leave-management"].includes(i.path)
+  (i) => !["/dashboard", "/company-details", "/customers", "/projects", "/delivery-challans", "/invoices", "/proforma-invoices", "/service-bill", "/customer-payments", "/employees", "/employee-tasks", "/leave-management"].includes(i.path)
 );
 
 export default function AppRoutes() {
@@ -52,6 +53,7 @@ export default function AppRoutes() {
           <Route path="/service-bill" element={<ServiceBillDraft />} />
           <Route path="/customer-payments" element={<CustomerPaymentManagement />} />
           <Route path="/employees" element={<EmployeeManagement />} />
+          <Route path="/employee-tasks" element={<EmployeeTasksPage />} />
           <Route path="/leave-management" element={<LeaveManagement />} />
 
           {placeholders.map((p) => (

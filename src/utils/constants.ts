@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Users, FolderKanban, 
   type LucideIcon,
   Truck,
-  Wrench, Receipt, CalendarDays, Building2,
+  Wrench, Receipt, CalendarDays, Building2, ClipboardList,
 } from "lucide-react";
 
 export interface NavItem {
@@ -51,6 +51,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "HR",
     items: [
       { label: "Employees", path: "/employees", icon: Users },
+      { label: "Employee Tasks", path: "/employee-tasks", icon: ClipboardList },
       { label: "Leave Management", path: "/leave-management", icon: CalendarDays },
     ],
   },

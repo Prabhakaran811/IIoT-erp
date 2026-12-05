@@ -1,0 +1,15 @@
+.employee-tasks-admin { display: grid; gap: 14px; padding: 20px; min-width: 0; }
+.employee-tasks-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.employee-tasks-toolbar select { margin-left: 6px; padding: 8px; border: 1px solid #ccd9ce; border-radius: 8px; font: inherit; }
+.employee-tasks-admin p { margin: 0; }
+.employee-tasks-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.employee-tasks-list details { padding: 13px; border: 1px solid #dce7dd; border-radius: 10px; }
+.employee-tasks-list summary { cursor: pointer; overflow-wrap: anywhere; }
+.employee-tasks-list summary > span { margin-inline-start: 10px; }
+.employee-task-status { display: inline-block; padding: 3px 8px; border-radius: 12px; background: #fff1c1; color: #5b4200; font-size: .8rem; }
+.employee-task-status[data-status="In progress"] { background: #e7eef9; color: #224779; }
+.employee-task-status[data-status="Completed"] { background: #e0f0e5; color: #123c2d; }
+.employee-tasks-admin .employee-task-description { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.employee-tasks-admin dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; margin: 12px 0 0; }
+.employee-tasks-admin dt { font-size: .8rem; font-weight: 650; }
+.employee-tasks-admin dd { margin: 4px 0 0; overflow-wrap: anywhere; }

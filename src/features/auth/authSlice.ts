@@ -1,9 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { loginThunk } from "./authThunks";
-import type { AuthState } from "./authTypes";
+import type { AuthState, LoginResponse } from "./authTypes";
 
 const saved = localStorage.getItem("auth");
-const parsed = saved ? JSON.parse(saved) : null;
+let parsed: LoginResponse | null = null;
+if (saved) {
+  try {
+    const existing: LoginResponse = JSON.parse(saved);
+    if (typeof existing?.token === "string" && existing.token.split(".").length === 3) parsed = existing;
+    else localStorage.removeItem("auth");
+  } catch {
+    localStorage.removeItem("auth");
+  }
+}
 
 const initialState: AuthState = {
   user: parsed?.user ?? null,
