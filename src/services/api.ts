@@ -9,14 +9,4 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-// attach token if present (your mock token is harmless until the backend checks it)
-api.interceptors.request.use((config) => {
-  const saved = localStorage.getItem("auth");
-  if (saved) {
-    const { token } = JSON.parse(saved);
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
 export default api;

@@ -1,6 +1,11 @@
 import type { LoginRequest, LoginResponse } from "./authTypes";
-import api from "../../services/api";
 
 export async function loginRequest(data: LoginRequest): Promise<LoginResponse> {
-  return (await api.post<LoginResponse>("/auth/login", data)).data;
+  if (data.username === "admin" && data.password === "admin123") {
+    return {
+      token: "demo-token-123",
+      user: { id: 1, username: "admin", name: "Administrator", role: "ADMIN" },
+    };
+  }
+  throw new Error("Invalid username or password");
 }

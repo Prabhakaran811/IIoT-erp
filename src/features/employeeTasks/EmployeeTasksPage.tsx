@@ -1,7 +1,4 @@
 import { useEffect, useState } from "react";
-import { isAxiosError } from "axios";
-import { useAppDispatch } from "../../app/hooks";
-import { logout } from "../auth/authSlice";
 import api from "../../services/api";
 import { getErrorMessage } from "../../utils/helpers";
 import "../customers/CustomerManagement.css";
@@ -36,26 +33,27 @@ function employeeLabel(employee: Employee | null) {
 }
 
 export default function EmployeeTasksPage() {
-  const dispatch = useAppDispatch();
+  const [keyInput, setKeyInput] = useState("");
+  const [taskKey, setTaskKey] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState<{ data: TaskPage } | { error: string }>();
 
   useEffect(() => {
+    if (!taskKey) return;
     const controller = new AbortController();
     api.get<{ data: TaskPage }>("/employee-tasks", {
       params: { page, status: status || undefined },
+      headers: { "X-Employee-Task-Admin-Key": taskKey },
       signal: controller.signal,
     }).then(({ data }) => {
       if (!controller.signal.aborted) setResult({ data: data.data });
     }).catch((error: unknown) => {
-      if (controller.signal.aborted) return;
-      if (isAxiosError(error) && error.response?.status === 401) dispatch(logout());
-      else setResult({ error: getErrorMessage(error) });
+      if (!controller.signal.aborted) setResult({ error: getErrorMessage(error) });
     });
     return () => controller.abort();
-  }, [dispatch, page, status, revision]);
+  }, [taskKey, page, status, revision]);
 
   const data = result && "data" in result ? result.data : undefined;
   const error = result && "error" in result ? result.error : undefined;
@@ -70,6 +68,23 @@ export default function EmployeeTasksPage() {
         </div>
       </header>
       <div className="cm-card employee-tasks-admin">
+        <form className="employee-tasks-toolbar" onSubmit={(event) => {
+          event.preventDefault();
+          if (!keyInput.trim()) return;
+          setTaskKey(keyInput.trim());
+          setKeyInput("");
+          setPage(1);
+          setResult(undefined);
+          setRevision((value) => value + 1);
+        }}>
+          <label className="cm-field">
+            Employee task access key
+            <input type="password" autoComplete="off" required value={keyInput}
+              onChange={(event) => setKeyInput(event.target.value)} />
+          </label>
+          <button className="cm-btn primary" disabled={!keyInput.trim()}>View tasks</button>
+        </form>
+        {taskKey && <>
             <div className="employee-tasks-toolbar">
               <label>Status <select value={status} onChange={(event) => {
                 setResult(undefined);
@@ -118,6 +133,7 @@ export default function EmployeeTasksPage() {
                 )}
               </>
             )}
+        </>}
       </div>
     </section>
   );
