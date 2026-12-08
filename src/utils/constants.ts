@@ -48,6 +48,10 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Accounts",
+    items: [{ label: "Travel Expenses", path: "/travel-expenses", icon: Receipt }],
+  },
+  {
     title: "HR",
     items: [
       { label: "Employees", path: "/employees", icon: Users },

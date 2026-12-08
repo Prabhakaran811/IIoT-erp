@@ -1,0 +1,8 @@
+.travel-ledger { display: grid; min-width: 0; gap: 12px; padding: 18px; }
+.travel-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.travel-actions .cm-field { margin: 0; }
+.travel-ledger-visit { border: 1px solid #dce4da; border-radius: 10px; padding: 12px; overflow-wrap: anywhere; }
+.travel-ledger-visit summary { cursor: pointer; color: var(--green-dark); }
+.travel-ledger-visit p { margin: 8px 0; }
+.travel-action-form { display: grid; gap: 8px; max-width: 460px; padding: 14px; margin-top: 12px; background: var(--bg); border-radius: 10px; }
+.travel-action-form h3 { margin: 0; }

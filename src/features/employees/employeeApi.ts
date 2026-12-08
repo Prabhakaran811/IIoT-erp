@@ -16,11 +16,15 @@ export const employeeApi = {
   getById: async (id: string): Promise<Employee> =>
     pickOne(await api.get(`/employees/${id}`)),
 
-  create: async (payload: EmployeePayload): Promise<Employee> =>
-    pickOne(await api.post("/employees", payload)),
+  create: async ({ credentialAdminKey, ...payload }: EmployeePayload): Promise<Employee> =>
+    pickOne(await api.post("/employees", payload, {
+      headers: { "X-Employee-Credentials-Admin-Key": credentialAdminKey },
+    })),
 
-  update: async (id: string, payload: Partial<EmployeePayload>): Promise<Employee> =>
-    pickOne(await api.put(`/employees/${id}`, payload)),
+  update: async (id: string, { credentialAdminKey, ...payload }: Partial<EmployeePayload>): Promise<Employee> =>
+    pickOne(await api.put(`/employees/${id}`, payload, {
+      headers: { "X-Employee-Credentials-Admin-Key": credentialAdminKey },
+    })),
 
   remove: async (id: string): Promise<void> => {
     await api.delete(`/employees/${id}`);

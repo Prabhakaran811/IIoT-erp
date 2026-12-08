@@ -22,6 +22,7 @@ export interface ManagerRef {
 export interface Employee {
   _id: string;
   employeeCode: string;
+  mobileUsername?: string;
   employeeName: string;
   gender: string;
   dateOfBirth: string;
@@ -45,9 +46,11 @@ export interface Employee {
 
 export type EmployeePayload = Omit<
   Employee,
-  "_id" | "reportingManager" | "createdAt" | "updatedAt"
+  "_id" | "reportingManager" | "createdAt" | "updatedAt" | "mobileUsername"
 > & {
   reportingManager: string | null; // null = no manager
+  mobileCredentials?: { username: string; password: string };
+  credentialAdminKey?: string;
 };
 
 // manager id from either a plain id or a populated object

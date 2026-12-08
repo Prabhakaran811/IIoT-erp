@@ -22,11 +22,14 @@ interface Props {
 }
 
 // reportingManager is "" while editing (none), null on submit
-type FormState = Omit<EmployeePayload, "reportingManager" | "workingHoursPerDay" | "shiftStartTime" | "shiftEndTime"> & {
+type FormState = Omit<EmployeePayload, "reportingManager" | "workingHoursPerDay" | "shiftStartTime" | "shiftEndTime" | "mobileCredentials" | "credentialAdminKey"> & {
   reportingManager: string;
   workingHoursPerDay: string;
   shiftStartTime: string;
   shiftEndTime: string;
+  mobileUsername: string;
+  mobilePassword: string;
+  credentialAdminKey: string;
 };
 type TextKey = keyof FormState;
 
@@ -34,6 +37,9 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const emptyForm = (code: string): FormState => ({
   employeeCode: code,
+  mobileUsername: "",
+  mobilePassword: "",
+  credentialAdminKey: "",
   employeeName: "",
   gender: "Male",
   dateOfBirth: "",
@@ -55,6 +61,9 @@ const emptyForm = (code: string): FormState => ({
 
 const fromEmployee = (e: Employee): FormState => ({
   employeeCode: e.employeeCode,
+  mobileUsername: e.mobileUsername ?? "",
+  mobilePassword: "",
+  credentialAdminKey: "",
   employeeName: e.employeeName,
   gender: e.gender || "Male",
   dateOfBirth: toDateInput(e.dateOfBirth),
@@ -96,12 +105,20 @@ export default function EmployeeForm({
 
   // an employee cannot report to themselves
   const managers = employees.filter((e) => e._id !== employee?._id);
+  const mobileUsername = form.mobileUsername.trim().toLowerCase();
+  const changeCredentials = mobileUsername !== (employee?.mobileUsername ?? "") || Boolean(form.mobilePassword);
 
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.employeeCode.trim()) e.employeeCode = "Employee code is required";
     if (!form.employeeName.trim()) e.employeeName = "Name is required";
     if (!form.joiningDate) e.joiningDate = "Joining date is required";
+    if (changeCredentials) {
+      if (!/^[a-z0-9][a-z0-9._-]{2,49}$/.test(mobileUsername)) e.mobileUsername = "Enter a username of 3–50 letters, digits, dots, underscores or hyphens";
+      if (form.mobilePassword.length < 8 || new TextEncoder().encode(form.mobilePassword).length > 72)
+        e.mobilePassword = "Enter a password of at least 8 characters and at most 72 bytes";
+      if (!form.credentialAdminKey.trim()) e.credentialAdminKey = "Enter the employee credentials admin key";
+    }
     const hours = Number(form.workingHoursPerDay);
     if (form.workingHoursPerDay && (!Number.isFinite(hours) || hours <= 0 || hours > 24))
       e.workingHoursPerDay = "Enter working hours greater than 0 and at most 24";
@@ -135,14 +152,16 @@ export default function EmployeeForm({
   const handleSubmit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!validate()) return;
+    const { mobileUsername: _username, mobilePassword, credentialAdminKey, ...profile } = form;
     onSubmit({
-      ...form,
+      ...profile,
       employeeCode: form.employeeCode.trim(),
       employeeName: form.employeeName.trim(),
       workingHoursPerDay: form.workingHoursPerDay ? Number(form.workingHoursPerDay) : null,
       shiftStartTime: form.shiftStartTime || null,
       shiftEndTime: form.shiftEndTime || null,
       reportingManager: form.reportingManager || null,
+      ...(changeCredentials ? { mobileCredentials: { username: mobileUsername, password: mobilePassword }, credentialAdminKey: credentialAdminKey.trim() } : {}),
     });
   };
 
@@ -158,6 +177,7 @@ export default function EmployeeForm({
       digits?: boolean;
       step?: string;
       max?: number;
+      autoComplete?: string;
     } = {}
   ) => (
     <div className="cm-field">
@@ -169,6 +189,7 @@ export default function EmployeeForm({
         type={opts.type ?? "text"}
         step={opts.step}
         max={opts.max}
+        autoComplete={opts.autoComplete}
         value={form[key]}
         list={opts.list}
         disabled={opts.disabled}
@@ -216,6 +237,13 @@ export default function EmployeeForm({
               {input("Employee name", "employeeName", { required: true, placeholder: "Arun Kumar" })}
               {select("Gender", "gender", GENDERS)}
               {input("Date of birth", "dateOfBirth", { type: "date" })}
+            </div>
+
+            <div className="cm-section">Mobile app sign-in</div>
+            <div className="cm-grid">
+              {input("Username", "mobileUsername", { autoComplete: "off" })}
+              {input("New password", "mobilePassword", { type: "password", autoComplete: "new-password", placeholder: "Leave blank to keep the current password" })}
+              {changeCredentials && input("Employee credentials admin key", "credentialAdminKey", { type: "password", autoComplete: "off" })}
             </div>
 
             <div className="cm-section">Contact</div>
