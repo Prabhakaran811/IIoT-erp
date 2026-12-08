@@ -200,6 +200,20 @@ export default function InvoiceManagement({ proformas = false }: { proformas?: b
     }
   };
 
+  async function changeStatus(bill: Invoice, approvalStatus: string) {
+    if (saving || approvalStatus === bill.approvalStatus) return;
+    setSaving(true);
+    try {
+      const updated = await invoiceApi.update(bill._id, { approvalStatus });
+      setBills((current) => current.map((item) => item._id === updated._id ? updated : item));
+      notify("success", "Status updated");
+    } catch (error) {
+      notify("error", getErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const handleDelete = async () => {
     if (!deleting) return;
     try {
@@ -333,6 +347,7 @@ export default function InvoiceManagement({ proformas = false }: { proformas?: b
             proformas={proformas}
             converting={saving}
             onConvert={convert}
+            onStatusChange={changeStatus}
             onEdit={openEdit}
             onDelete={setDeleting}
           />

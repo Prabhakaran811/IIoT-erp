@@ -4,7 +4,8 @@ import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
 import { refId, type DeliveryChallan } from "../../deliveryChallans/deliveryChallanTypes";
 import type { ServiceReport } from "../../serviceReports/serviceReportTypes";
-import { billTotals, isEditable, type Invoice } from "../invoiceTypes";
+import { BILL_STATUSES, billTotals, isEditable, type Invoice } from "../invoiceTypes";
+import DocumentStatus from "../../../components/common/DocumentStatus";
 import { formatDate, formatMoney } from "../../../utils/helpers";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
   proformas?: boolean;
   converting?: boolean;
   onConvert: (b: Invoice) => void;
+  onStatusChange: (b: Invoice, status: string) => void;
   onEdit: (b: Invoice) => void;
   onDelete: (b: Invoice) => void;
 }
@@ -62,6 +64,7 @@ export default function InvoiceTable({
   proformas,
   converting,
   onConvert,
+  onStatusChange,
   projects,
   challans,
   reports,
@@ -137,10 +140,10 @@ export default function InvoiceTable({
                 </td>
 
                 <td>
-                  <span className={`cm-badge sb-status ${statusClass(b.approvalStatus)}`}>
-                    <span className="cm-dot" />
-                    {b.approvalStatus}
-                  </span>
+                  <DocumentStatus value={b.approvalStatus} options={BILL_STATUSES}
+                    className={`cm-badge sb-status ${statusClass(b.approvalStatus)}`}
+                    label={`Change status for ${b.invoiceNumber}`} busy={converting}
+                    onChange={editable && !b.convertedInvoiceId ? (status) => onStatusChange(b, status) : undefined} />
                 </td>
 
                 <td>

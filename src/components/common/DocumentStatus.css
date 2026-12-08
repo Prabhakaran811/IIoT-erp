@@ -1,0 +1,9 @@
+.document-status-select {
+  border: 1px solid currentColor;
+  padding-inline: 8px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.document-status-select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.document-status-select:disabled { opacity: .65; cursor: wait; }
+.document-status-select option { background: #fff; color: var(--charcoal); }

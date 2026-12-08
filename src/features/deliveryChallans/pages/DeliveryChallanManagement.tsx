@@ -151,6 +151,20 @@ export default function DeliveryChallanManagement() {
     }
   };
 
+  async function changeStatus(challan: DeliveryChallan, status: string) {
+    if (saving || status === challan.status) return;
+    setSaving(true);
+    try {
+      const updated = await deliveryChallanApi.update(challan._id, { status });
+      setChallans((current) => current.map((item) => item._id === updated._id ? updated : item));
+      notify("success", "Status updated");
+    } catch (error) {
+      notify("error", getErrorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="cm-page">
       <div className="cm-header">
@@ -225,6 +239,8 @@ export default function DeliveryChallanManagement() {
             customers={customers}
             projects={projects}
             onEdit={openEdit}
+            onStatusChange={changeStatus}
+            saving={saving}
             onDelete={setDeleting}
           />
         )}

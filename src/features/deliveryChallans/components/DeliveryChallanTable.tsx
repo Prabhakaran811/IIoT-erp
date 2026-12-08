@@ -2,7 +2,8 @@ import { Eye, Pencil, Trash2, Truck, MapPin, CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Customer } from "../../customers/customerTypes";
 import type { Project } from "../../projects/projectTypes";
-import { refId, totalQty, type DeliveryChallan } from "../deliveryChallanTypes";
+import { CHALLAN_STATUSES, refId, totalQty, type DeliveryChallan } from "../deliveryChallanTypes";
+import DocumentStatus from "../../../components/common/DocumentStatus";
 import { formatDate } from "../../../utils/helpers";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   customers: Customer[];
   projects: Project[];
   onEdit: (c: DeliveryChallan) => void;
+  onStatusChange: (c: DeliveryChallan, status: string) => void;
+  saving: boolean;
   onDelete: (c: DeliveryChallan) => void;
 }
 
@@ -33,6 +36,8 @@ export default function DeliveryChallanTable({
   customers,
   projects,
   onEdit,
+  onStatusChange,
+  saving,
   onDelete,
 }: Props) {
   return (
@@ -90,10 +95,10 @@ export default function DeliveryChallanTable({
                 </td>
 
                 <td>
-                  <span className={`cm-badge dc-status ${statusClass(c.status)}`}>
-                    <span className="cm-dot" />
-                    {c.status}
-                  </span>
+                  <DocumentStatus value={c.status} options={CHALLAN_STATUSES}
+                    className={`cm-badge dc-status ${statusClass(c.status)}`}
+                    label={`Change status for ${c.challanNumber}`} busy={saving}
+                    onChange={c.status === "Draft" || c.status === "Cancelled" ? (status) => onStatusChange(c, status) : undefined} />
                 </td>
 
                 <td>
