@@ -4,6 +4,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import DashboardLayout from "../layouts/DashboardLayout";
 import Dashboard from "../features/dashboard/Dashboard";
 import CustomerManagement from "../features/customers/pages/CustomerManagement";
+import SalesLeadsPage from "../features/salesLeads/SalesLeadsPage";
 import ProjectManagement from "../features/projects/pages/ProjectManagement";
 import DeliveryChallanManagement from "../features/deliveryChallans/pages/DeliveryChallanManagement";
 import DeliveryChallanDocument from "../features/deliveryChallans/pages/DeliveryChallanDocument";
@@ -23,7 +24,7 @@ import PageHeader from "../components/common/PageHeader";
 import { NAV_SECTIONS } from "../utils/constants";
 
 const placeholders = NAV_SECTIONS.flatMap((s) => s.items).filter(
-  (i) => !["/dashboard", "/company-details", "/customers", "/projects", "/delivery-challans", "/invoices", "/proforma-invoices", "/service-bill", "/customer-payments", "/travel-expenses", "/employees", "/employee-tasks", "/leave-management"].includes(i.path)
+  (i) => !["/dashboard", "/company-details", "/customers", "/sales-leads", "/projects", "/delivery-challans", "/invoices", "/proforma-invoices", "/service-bill", "/customer-payments", "/travel-expenses", "/employees", "/employee-tasks", "/leave-management"].includes(i.path)
 );
 
 export default function AppRoutes() {
@@ -45,6 +46,7 @@ export default function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/company-details" element={<CompanyDetailsPage />} />
           <Route path="/customers" element={<CustomerManagement />} />
+          <Route path="/sales-leads" element={<SalesLeadsPage />} />
           <Route path="/projects" element={<ProjectManagement />} />
           <Route path="/delivery-challans" element={<DeliveryChallanManagement />} />
           <Route path="/service-reports" element={<ServiceReportManagement />} />

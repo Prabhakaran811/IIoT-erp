@@ -28,6 +28,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Business",
     items: [
       { label: "Customers", path: "/customers", icon: Users },
+      { label: "Sales Leads", path: "/sales-leads", icon: Users },
       { label: "Projects", path: "/projects", icon: FolderKanban },
       { label: "Service Reports", path: "/service-reports", icon: Wrench },
     ],
